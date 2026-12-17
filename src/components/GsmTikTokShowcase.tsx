@@ -1,21 +1,28 @@
 import type { ReactNode } from "react";
-import { TikTokEmbed } from "@/components/TikTokEmbed";
+import { GsmVideoCard } from "@/components/GsmVideoCard";
+import { InstagramBrandIcon } from "@/components/InstagramBrandIcon";
 import { TikTokIcon } from "@/components/TikTokIcon";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { resolveTiktokUrl } from "@/lib/tiktok";
 import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
-import { EagerTikTokProfile } from "@/components/EagerTikTokProfile";
+import { resolveInstagramUrl } from "@/lib/instagram";
+import { FEATURED_GSM_VIDEO } from "@/lib/gsm-videos";
+
+const SOCIAL_BUTTON =
+  "h-12 w-full rounded-2xl bg-card px-6 text-base font-bold text-foreground shadow-[0_5px_0_0_rgba(0,0,0,0.45)] transition-transform hover:-translate-y-0.5 hover:bg-card/90 active:translate-y-0.5 sm:w-60";
 
 type GsmTikTokShowcaseProps = {
   headingLevel?: "h1" | "h2";
   children?: ReactNode;
-  eagerProfile?: boolean;
+  /** The section opens the page, so its cover image loads straight away. */
+  eagerCover?: boolean;
 };
 
-export function GsmTikTokShowcase({ headingLevel = "h2", children, eagerProfile = false }: GsmTikTokShowcaseProps) {
+export function GsmTikTokShowcase({ headingLevel = "h2", children, eagerCover = false }: GsmTikTokShowcaseProps) {
   const { social } = useSiteSettings();
   const tiktok = resolveTiktokUrl(social.tiktok);
+  const instagram = resolveInstagramUrl(social.instagram);
   const Heading = headingLevel;
 
   return (
@@ -31,14 +38,18 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, eagerProfile 
           Clear, practical driving tips from George and the GSM team, with step-by-step visual explanations.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button asChild size="lg" className="h-12 rounded-2xl bg-tiktok px-6 text-base font-bold text-tiktok-foreground shadow-[-2px_0_0_0_var(--tiktok-cyan),2px_0_0_0_var(--tiktok-pink),0_5px_0_0_rgba(0,0,0,0.45)] transition-transform hover:-translate-y-0.5 hover:bg-tiktok/90 active:translate-y-0.5">
-            <a href={tiktok} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2">
-              <TikTokIcon className="h-5 w-5" /> Watch &amp; follow on TikTok
+          <Button asChild size="lg" className={SOCIAL_BUTTON}>
+            <a href={instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
+              <InstagramBrandIcon className="h-5 w-5" /> Follow on Instagram
             </a>
           </Button>
-          <span className="text-sm text-primary-foreground/75">@gsm.drivingschool</span>
+          <Button asChild size="lg" className={SOCIAL_BUTTON}>
+            <a href={tiktok} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
+              <TikTokIcon className="h-5 w-5" /> Follow on TikTok
+            </a>
+          </Button>
         </div>
-        <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)_minmax(0,1fr)] lg:items-center lg:gap-4">
+        <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)_minmax(0,1fr)] lg:items-center lg:gap-4">
           <div className="hidden min-w-0 flex-col items-center text-center lg:flex lg:items-end" aria-hidden="true">
             <img
               src={gsmLogo.url}
@@ -51,8 +62,13 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, eagerProfile 
               George&apos;s School<br />of Motoring
             </p>
           </div>
-          <div className="mx-auto w-full max-w-[360px] rounded-2xl bg-card p-2 text-foreground box-3d lg:max-w-[500px]">
-            {eagerProfile ? <EagerTikTokProfile /> : <TikTokEmbed />}
+          <div className="mx-auto w-full max-w-[360px] lg:max-w-[390px]">
+            <GsmVideoCard
+              video={FEATURED_GSM_VIDEO}
+              badge="Featured video"
+              titleAs={headingLevel === "h1" ? "h2" : "h3"}
+              eagerCover={eagerCover}
+            />
           </div>
           <div className="hidden min-w-0 flex-col items-center text-center lg:flex lg:items-start" aria-hidden="true">
             <p className="font-display text-6xl font-extrabold tracking-tight text-primary-foreground lg:text-5xl">GSM</p>
@@ -66,7 +82,7 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, eagerProfile 
           </div>
         </div>
         <p className="mt-3 text-xs text-primary-foreground/70">
-          If the TikTok preview doesn't load, the button above opens the profile directly.
+          The video loads TikTok&apos;s official player only when you choose it, and starts muted. If it doesn&apos;t load, use “Open on TikTok”.
         </p>
         {children}
         <p className="mx-auto mt-8 max-w-2xl text-center text-primary-foreground/80 lg:hidden">

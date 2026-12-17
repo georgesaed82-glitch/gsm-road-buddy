@@ -36,6 +36,16 @@ export const GSM_VIDEOS: GsmVideo[] = [
   video("7696773192702053654", "Speed limit: pass or fail?", cover10.url),
 ];
 
+/** Featured on the homepage and first on the Videos page: the first roundabout lesson. */
+export const FEATURED_GSM_VIDEO_ID = "7703298255622442263";
+
+const featured = GSM_VIDEOS.find((v) => v.id === FEATURED_GSM_VIDEO_ID);
+if (!featured) throw new Error("Featured GSM video is missing from GSM_VIDEOS");
+export const FEATURED_GSM_VIDEO: GsmVideo = featured;
+
+/** Every other video, so the featured card is never shown twice. */
+export const GALLERY_GSM_VIDEOS: GsmVideo[] = GSM_VIDEOS.filter((v) => v.id !== FEATURED_GSM_VIDEO_ID);
+
 export function getTikTokPlayerUrl(videoId: string) {
   const params = new URLSearchParams({
     embed_from: "oembed",

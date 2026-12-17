@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { Home, Car, BookOpen, GraduationCap, Phone, Youtube, Mail, MessageCircle, ChevronRight, Star } from "lucide-react";
+import { Home, Car, BookOpen, GraduationCap, Phone, CirclePlay, Mail, MessageCircle, ChevronRight, Star } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useIsNativeApp } from "@/lib/isNativeApp";
@@ -23,7 +23,7 @@ const WEB_TABS: Tab[] = [
   HOME,
   LESSONS,
   REVIEWS,
-  { to: "/youtube", label: "Videos", icon: Youtube, match: (p) => p.startsWith("/youtube") },
+  { to: "/youtube", label: "Videos", icon: CirclePlay, match: (p) => p.startsWith("/youtube") },
   CONTACT,
 ];
 

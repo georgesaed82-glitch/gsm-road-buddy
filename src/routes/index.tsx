@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { Star, ArrowRight, Phone, Download, GraduationCap, UserRound, MapPin, Trophy, LifeBuoy, Sparkles, CheckCircle2, Clock, Youtube, ParkingSquare, TrafficCone, RotateCw, Eye } from "lucide-react";
-import { YOUTUBE_SHORTS_URL, resolveYoutubeUrl } from "@/lib/youtube";
+import { Star, ArrowRight, Phone, Download, GraduationCap, UserRound, MapPin, Trophy, LifeBuoy, Sparkles, CheckCircle2, Clock, CirclePlay, ParkingSquare, TrafficCone, RotateCw, Eye } from "lucide-react";
 import { GsmTikTokShowcase } from "@/components/GsmTikTokShowcase";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { TEAM_PRICE_SUMMARY } from "@/lib/business";
@@ -830,7 +829,7 @@ function CtaSection({ s }: SectionProps) {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground lg:text-[15px]">
               Message us on WhatsApp or give us a call to book your first lesson — and watch our
-              free driving tips on YouTube in the meantime.
+              free driving videos in the meantime.
             </p>
           </div>
           <div className="grid w-full gap-3 sm:grid-cols-3 lg:w-auto">
@@ -870,7 +869,7 @@ function CtaSection({ s }: SectionProps) {
               className="h-10 rounded-xl bg-accent px-6 text-accent-foreground btn-3d transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent/90 hover:btn-3d active:translate-y-0"
             >
               <Link to="/youtube" className="inline-flex items-center justify-center gap-2 font-medium">
-                <Youtube className="h-5 w-5" />
+                <CirclePlay className="h-5 w-5" />
                 Driving videos
               </Link>
             </Button>
@@ -955,8 +954,6 @@ const VIDEO_TOPICS = [
 ];
 
 function VideoTipsSection() {
-  const { social } = useSiteSettings();
-  const channel = resolveYoutubeUrl(social.youtube);
   return (
     <GsmTikTokShowcase>
       <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -968,21 +965,10 @@ function VideoTipsSection() {
           </div>
         ))}
       </div>
-      <p className="mt-8 text-[11px] uppercase tracking-[0.22em] text-primary-foreground/70">Also on YouTube</p>
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button asChild size="lg" className="h-11 rounded-2xl bg-youtube px-6 text-youtube-foreground hover:bg-youtube/90 btn-3d">
-          <a href={channel} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2">
-            <Youtube className="h-5 w-5" /> Watch on YouTube
-          </a>
-        </Button>
-        <Button asChild size="lg" variant="outline" className="h-10 rounded-2xl border-primary-foreground/40 bg-transparent px-6 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-          <a href={YOUTUBE_SHORTS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2">
-            Watch the Shorts <ArrowRight className="h-4 w-4" />
-          </a>
-        </Button>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Button asChild size="lg" variant="outline" className="h-10 rounded-2xl border-primary-foreground/40 bg-transparent px-6 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
           <Link to="/youtube" className="inline-flex items-center gap-2">
-            Driving tips &amp; lessons <ArrowRight className="h-4 w-4" />
+            See all GSM videos <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>
       </div>

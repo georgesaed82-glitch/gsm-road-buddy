@@ -16,7 +16,7 @@ import {
   Trophy,
   MapPin,
   ShieldCheck,
-  Youtube,
+  Instagram,
   Clapperboard,
   PoundSterling,
   HeartHandshake,
@@ -30,7 +30,8 @@ import { LanguageSelector } from "@/components/LanguageSelector";
 import { BLOG_ENABLED } from "@/lib/featureFlags";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { BottomTabBar } from "@/components/BottomTabBar";
-import { TIKTOK_PROFILE_URL } from "@/lib/tiktok";
+import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
+import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
 import brandArt from "@/assets/gsm-youtube-branding.png.asset.json";
 
 type NavItem = {
@@ -51,13 +52,14 @@ const PRIMARY_NAV: NavItem[] = [
   { to: "/how-i-teach", label: "How I Teach", icon: HeartHandshake, desc: "Patient, structured lessons" },
   { to: "/instructors", label: "Instructors", icon: Users, desc: "Meet the team" },
   { to: "/pricing", label: "Pricing", icon: PoundSterling, desc: "George's prices from £70/hour" },
-  { to: "/tiktok", href: TIKTOK_PROFILE_URL, label: "Watch on TikTok", icon: Clapperboard, desc: "Follow @gsm.drivingschool" },
+  { to: "/instagram", href: INSTAGRAM_PROFILE_URL, label: "Follow on Instagram", icon: Instagram, desc: "GSM on Instagram" },
+  { to: "/tiktok", href: TIKTOK_PROFILE_URL, label: "Follow on TikTok", icon: Clapperboard, desc: "@gsm.drivingschool" },
   { to: "/contact", label: "Contact Us", icon: Phone, desc: "Call, WhatsApp, email" },
 ];
 
 const BLOG_ITEM: NavItem = { to: "/blog", label: "Blog", icon: Newspaper, desc: "News & tips" };
 
-/** The GSM YouTube channel artwork, framed to keep emblem, wordmark and car visible. */
+/** The GSM channel artwork, framed to keep emblem, wordmark and car visible. */
 export function BrandBanner({ wide = false }: { wide?: boolean } = {}) {
   return (
     <Link
@@ -87,7 +89,7 @@ export function Header({ showTabs = true }: { showTabs?: boolean } = {}) {
   const [isAuthed, setIsAuthed] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
-  const { business } = useSiteSettings();
+  const { business, social } = useSiteSettings();
   const headerRef = useRef<HTMLElement>(null);
 
   // Publish the real header height so sticky bars (HomeSectionNav) sit just below it.
@@ -126,7 +128,14 @@ export function Header({ showTabs = true }: { showTabs?: boolean } = {}) {
   const circleIconBtn =
     "inline-flex h-[50px] w-[50px] sm:h-9 sm:w-9 items-center justify-center rounded-full border border-accent/80 bg-card text-primary shadow-sm transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent xl:h-10 xl:w-10";
 
-  const navItems: NavItem[] = BLOG_ENABLED ? [...PRIMARY_NAV, BLOG_ITEM] : PRIMARY_NAV;
+  // Social menu links follow the saved site settings, with the confirmed profiles as fallback.
+  const navItems: NavItem[] = (BLOG_ENABLED ? [...PRIMARY_NAV, BLOG_ITEM] : PRIMARY_NAV).map((item) =>
+    item.to === "/instagram"
+      ? { ...item, href: resolveInstagramUrl(social.instagram) }
+      : item.to === "/tiktok"
+        ? { ...item, href: resolveTiktokUrl(social.tiktok) }
+        : item,
+  );
 
   const renderNavCard = (item: NavItem, opts: { compact?: boolean } = {}) => {
     const Icon = item.icon;

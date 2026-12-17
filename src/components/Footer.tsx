@@ -6,7 +6,7 @@ import {
   MessageSquare,
   Newspaper,
   HelpCircle,
-  Youtube,
+  CirclePlay,
   Bot,
 } from "lucide-react";
 import { InstagramBrandIcon } from "@/components/InstagramBrandIcon";
@@ -15,7 +15,7 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DVSADisclaimer } from "@/components/DVSADisclaimer";
 import { useIsNativeApp } from "@/lib/isNativeApp";
 import { BLOG_ENABLED } from "@/lib/featureFlags";
-import { resolveYoutubeUrl } from "@/lib/youtube";
+import { resolveInstagramUrl } from "@/lib/instagram";
 import { resolveTiktokUrl } from "@/lib/tiktok";
 import { TikTokIcon } from "@/components/TikTokIcon";
 import { ANALYTICS_PREFERENCES_EVENT } from "@/lib/google-analytics";
@@ -28,14 +28,14 @@ const ALL_FOOTER_LINKS = [
   { to: "/blog", label: "Blogs", icon: Newspaper },
   { to: "/faq", label: "FAQ", icon: HelpCircle },
   { to: "/connect", label: "AI Assistant", icon: Bot },
-  { to: "/youtube", label: "Driving videos", icon: Youtube },
+  { to: "/youtube", label: "Driving videos", icon: CirclePlay },
 ];
 const FOOTER_LINKS = ALL_FOOTER_LINKS.filter((l) => BLOG_ENABLED || l.to !== "/blog");
 
 export function Footer() {
   const { business, social: rawSocial, footer } = useSiteSettings();
   const isNative = useIsNativeApp();
-  const social = { ...rawSocial, youtube: resolveYoutubeUrl(rawSocial.youtube), tiktok: resolveTiktokUrl(rawSocial.tiktok) };
+  const social = { ...rawSocial, instagram: resolveInstagramUrl(rawSocial.instagram), tiktok: resolveTiktokUrl(rawSocial.tiktok) };
 
   return (
     <footer className="border-t border-border bg-primary text-primary-foreground">
@@ -53,10 +53,9 @@ export function Footer() {
           </Link>
           <div className="flex items-center justify-center gap-3 pt-1">
             {[
-              { href: social.tiktok, label: "Watch & follow GSM Driving School on TikTok", icon: <TikTokIcon className="h-5 w-5 text-tiktok" /> },
-              { href: social.youtube, label: "GSM Driving School on YouTube", icon: <Youtube className="h-5 w-5 text-youtube" /> },
+              { href: social.instagram, label: "Follow GSM Driving School on Instagram", icon: <InstagramBrandIcon className="h-5 w-5 text-[#E1306C]" /> },
+              { href: social.tiktok, label: "Follow GSM Driving School on TikTok", icon: <TikTokIcon className="h-5 w-5 text-tiktok" /> },
               { href: social.facebook || "https://www.facebook.com/share/1HySrwY5AA/?mibextid=wwXIfr", label: "GSM Driving School on Facebook", icon: <FacebookBrandIcon className="h-5 w-5 text-[#1877F2]" /> },
-              { href: social.instagram || "https://www.instagram.com/gsm_driving_school_", label: "GSM Driving School on Instagram", icon: <InstagramBrandIcon className="h-5 w-5 text-[#E1306C]" /> },
             ]
               .filter((s) => s.href)
               .map((s) => (

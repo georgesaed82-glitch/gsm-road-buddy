@@ -31,7 +31,11 @@ export const Route = createFileRoute("/passes")({
   component: PassesPage,
 });
 
-const [, INSTAGRAM, FACEBOOK, GOOGLE_MAPS] = BUSINESS.sameAs;
+// Pick each profile by its address, never by position in the list.
+const profile = (host: string) => BUSINESS.sameAs.find((u) => u.includes(host)) ?? "";
+const INSTAGRAM = profile("instagram.com");
+const FACEBOOK = profile("facebook.com");
+const GOOGLE_MAPS = profile("maps.google.com");
 
 const SOCIALS = [
   { href: INSTAGRAM, label: "Instagram", icon: Instagram },

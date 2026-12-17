@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowRight,
   Car,
   CheckCircle2,
   Mail,
@@ -10,7 +9,6 @@ import {
   ShieldCheck,
   Smile,
   Target,
-  Youtube,
 } from "lucide-react";
 import { GsmTikTokShowcase } from "@/components/GsmTikTokShowcase";
 import { GsmVideoGallery } from "@/components/GsmVideoGallery";
@@ -18,16 +16,16 @@ import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { trackContactClick } from "@/lib/trackContactClick";
-import {
-  YOUTUBE_SHORTS_URL,
-  resolveYoutubeUrl,
-  youtubeWhatsAppHref,
-} from "@/lib/youtube";
+import { InstagramBrandIcon } from "@/components/InstagramBrandIcon";
+import { TikTokIcon } from "@/components/TikTokIcon";
+import { resolveInstagramUrl } from "@/lib/instagram";
+import { resolveTiktokUrl } from "@/lib/tiktok";
+import { videosWhatsAppHref } from "@/lib/videos-enquiry";
 
 const URL = "https://www.gsmdrivingschool.com/youtube";
-const TITLE = "Driving Videos on TikTok & YouTube | GSM Driving School";
+const TITLE = "Free Driving Videos | GSM Driving School, West London";
 const DESC =
-  "Watch free driving tips from GSM Driving School on TikTok (@gsm.drivingschool) and YouTube — parking, junctions, roundabouts and observation. Then book patient one-to-one lessons in Notting Hill, Kensington and West London.";
+  "Watch free driving tips from GSM Driving School on TikTok (@gsm.drivingschool) and Instagram — parking, junctions, roundabouts and observation. Then book patient one-to-one lessons in Notting Hill, Kensington and West London.";
 
 export const Route = createFileRoute("/youtube")({
   head: () => ({
@@ -44,7 +42,7 @@ export const Route = createFileRoute("/youtube")({
     ],
     links: [{ rel: "canonical", href: URL }],
   }),
-  component: YouTubePage,
+  component: VideosPage,
 });
 
 const TOPICS = [
@@ -71,39 +69,40 @@ const AREAS: { label: string; postcode: string; slug?: string }[] = [
   { label: "Bayswater / Paddington", postcode: "W2", slug: "bayswater" },
 ];
 
-function YouTubePage() {
+function VideosPage() {
   const { business, social } = useSiteSettings();
-  const channel = resolveYoutubeUrl(social.youtube);
-  const wa = youtubeWhatsAppHref(business.phone_intl);
+  const instagram = resolveInstagramUrl(social.instagram);
+  const tiktok = resolveTiktokUrl(social.tiktok);
+  const wa = videosWhatsAppHref(business.phone_intl);
 
   return (
     <div className="bg-background">
-      {/* TikTok first */}
-      <GsmTikTokShowcase headingLevel="h1" eagerProfile />
+      {/* Featured video first */}
+      <GsmTikTokShowcase headingLevel="h1" eagerCover />
       <GsmVideoGallery />
 
       {/* Intro */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-            <span className="h-px w-8 bg-accent" /> GSM on YouTube
+            <span className="h-px w-8 bg-accent" /> GSM driving videos
           </p>
           <h2 className="mt-4 text-balance font-display text-3xl font-medium leading-[1.05] text-primary sm:text-4xl">
-            Found us on YouTube? <span className="italic text-accent">Watch. Learn.</span> Drive with confidence.
+            Enjoyed the videos? <span className="italic text-accent">Watch. Learn.</span> Drive with confidence.
           </h2>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             Free driving tips from George and the GSM team — then, when you're ready, patient
             one-to-one practical lessons around Notting Hill, Kensington and West London.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button asChild size="lg" className="h-10 rounded-2xl bg-youtube px-5 text-youtube-foreground hover:bg-youtube/90 btn-3d">
-              <a href={channel} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2">
-                <Youtube className="h-5 w-5" /> Watch on YouTube
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-2xl border-2 border-primary/30 bg-card px-5 text-base font-bold text-foreground btn-3d sm:w-60">
+              <a href={instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
+                <InstagramBrandIcon className="h-5 w-5" /> Follow on Instagram
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-10 rounded-2xl border-primary/30 px-5 text-primary">
-              <a href={YOUTUBE_SHORTS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2">
-                Watch the Shorts <ArrowRight className="h-4 w-4" />
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-2xl border-2 border-primary/30 bg-card px-5 text-base font-bold text-foreground btn-3d sm:w-60">
+              <a href={tiktok} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
+                <TikTokIcon className="h-5 w-5" /> Follow on TikTok
               </a>
             </Button>
           </div>
@@ -124,9 +123,13 @@ function YouTubePage() {
           ))}
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
-          New videos are posted on the{" "}
-          <a href={channel} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4 hover:text-accent">
-            GSM Driving School channel
+          New videos are posted on GSM&apos;s{" "}
+          <a href={instagram} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4 hover:text-accent">
+            Instagram
+          </a>{" "}
+          and{" "}
+          <a href={tiktok} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4 hover:text-accent">
+            TikTok
           </a>
           . Videos only play when you choose to open them.
         </p>
@@ -172,12 +175,12 @@ function YouTubePage() {
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <Button asChild size="lg" className="h-10 rounded-xl shadow-[0_5px_0_0_rgba(0,0,0,0.35)] active:translate-y-1 active:shadow-none text-sm font-bold bg-accent text-accent-foreground hover:bg-accent/90">
-              <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackContactClick("whatsapp", "YouTube page")} data-track-location="videos_page" className="inline-flex items-center justify-center gap-2">
+              <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackContactClick("whatsapp", "Videos page")} data-track-location="videos_page" className="inline-flex items-center justify-center gap-2">
                 <WhatsAppIcon className="h-5 w-5" /> WhatsApp
               </a>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-10 rounded-xl border-2 shadow-[0_5px_0_0_rgba(0,0,0,0.35)] active:translate-y-1 active:shadow-none text-sm font-bold border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-              <a href={`tel:+${business.phone_intl}`} onClick={() => trackContactClick("phone", "YouTube page")} data-track-location="videos_page" className="inline-flex items-center justify-center gap-2">
+              <a href={`tel:+${business.phone_intl}`} onClick={() => trackContactClick("phone", "Videos page")} data-track-location="videos_page" className="inline-flex items-center justify-center gap-2">
                 <Phone className="h-5 w-5" /> Call {business.phone}
               </a>
             </Button>

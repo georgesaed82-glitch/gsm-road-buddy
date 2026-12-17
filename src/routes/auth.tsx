@@ -486,8 +486,8 @@ function AuthPage() {
           Practical driving lessons &amp; free driving videos
         </h1>
         <p className="mt-4 text-muted-foreground">
-          Book patient one-to-one lessons with GSM Driving School, and watch our free driving tips on
-          YouTube in the meantime.
+          Book patient one-to-one lessons with GSM Driving School, and watch our free driving videos
+          in the meantime.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Button asChild size="lg" className="rounded-xl">

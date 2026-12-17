@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, MapPin, Clock, Phone, Youtube } from "lucide-react";
+import { Mail, MapPin, Clock, Phone, CirclePlay } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { BookingForm } from "@/components/BookingForm";
@@ -193,9 +193,9 @@ function ContactPage() {
             <CardContent className="grid gap-3 sm:grid-cols-3">
               <WhatsAppButton phoneIntl={business.phone_intl} />
               <CallButton phoneIntl={business.phone_intl} />
-              <Button asChild size="lg" className="h-10 w-full justify-center gap-2 rounded-xl bg-youtube text-youtube-foreground btn-3d hover:bg-youtube/90">
+              <Button asChild size="lg" className="h-10 w-full justify-center gap-2 rounded-xl bg-accent text-accent-foreground btn-3d hover:bg-accent/90">
                 <Link to="/youtube">
-                  <Youtube className="h-5 w-5" /> Driving videos
+                  <CirclePlay className="h-5 w-5" /> Driving videos
                 </Link>
               </Button>
             </CardContent>
