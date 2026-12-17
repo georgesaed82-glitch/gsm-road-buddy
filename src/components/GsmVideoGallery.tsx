@@ -1,7 +1,7 @@
 import { GsmVideoCard } from "@/components/GsmVideoCard";
 import { GALLERY_GSM_VIDEOS } from "@/lib/gsm-videos";
 
-/** The other GSM videos; the featured one is shown once, in the section above. */
+/** The ten gallery videos; the featured video is shown once, in the section above. */
 export function GsmVideoGallery() {
   return (
     <section aria-labelledby="gsm-video-gallery-title" className="border-b border-border bg-background">
@@ -22,8 +22,8 @@ export function GsmVideoGallery() {
         </div>
 
         <ol className="mt-8 grid grid-cols-1 justify-center gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {GALLERY_GSM_VIDEOS.map((video) => (
-            <li key={video.id}>
+          {GALLERY_GSM_VIDEOS.map((video, index) => (
+            <li key={video.id} className={index === GALLERY_GSM_VIDEOS.length - 1 ? "xl:col-start-2" : undefined}>
               <GsmVideoCard video={video} />
             </li>
           ))}

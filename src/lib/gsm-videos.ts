@@ -8,6 +8,7 @@ import cover07 from "@/assets/videos/gsm-tiktok-video-07-cover.jpg.asset.json";
 import cover08 from "@/assets/videos/gsm-tiktok-video-08-cover.jpg.asset.json";
 import cover09 from "@/assets/videos/gsm-tiktok-video-09-cover.jpg.asset.json";
 import cover10 from "@/assets/videos/gsm-tiktok-video-10-cover.jpg.asset.json";
+import featuredCover from "@/assets/videos/gsm-tiktok-roundabouts-made-simple-cover.jpg.asset.json";
 
 export type GsmVideo = {
   id: string;
@@ -36,14 +37,18 @@ export const GSM_VIDEOS: GsmVideo[] = [
   video("7696773192702053654", "Speed limit: pass or fail?", cover10.url),
 ];
 
-/** Featured on the homepage and first on the Videos page: the first roundabout lesson. */
-export const FEATURED_GSM_VIDEO_ID = "7703298255622442263";
+/**
+ * Featured on the homepage and first on the Videos page, with the post's own TikTok cover.
+ * It is an extra video: the ten gallery videos above stay exactly as they are.
+ */
+export const FEATURED_GSM_VIDEO_ID = "7718702863530069270";
+export const FEATURED_GSM_VIDEO: GsmVideo = video(
+  FEATURED_GSM_VIDEO_ID,
+  "Roundabouts Made Simple — 1st, 2nd & 3rd Exit",
+  featuredCover.url,
+);
 
-const featured = GSM_VIDEOS.find((v) => v.id === FEATURED_GSM_VIDEO_ID);
-if (!featured) throw new Error("Featured GSM video is missing from GSM_VIDEOS");
-export const FEATURED_GSM_VIDEO: GsmVideo = featured;
-
-/** Every other video, so the featured card is never shown twice. */
+/** The ten gallery videos; the featured video is never one of them, so no card is shown twice. */
 export const GALLERY_GSM_VIDEOS: GsmVideo[] = GSM_VIDEOS.filter((v) => v.id !== FEATURED_GSM_VIDEO_ID);
 
 export function getTikTokPlayerUrl(videoId: string) {
