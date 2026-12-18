@@ -25,6 +25,17 @@ describe("Instagram Reel row media", () => {
     expect(profile?.permalink).toBeUndefined();
   });
 
+  it("uses George's three authorised previews in order, each with its own poster and no invented post links", () => {
+    expect(GSM_INSTAGRAM_REELS.map((r) => [r.id, r.title])).toEqual([
+      ["three-exits", "Three exits"], ["second-signal", "Second signal"], ["would-you-pass", "Would you pass?"],
+    ]);
+    for (const reel of GSM_INSTAGRAM_REELS) {
+      expect(reel.videoUrl).toContain(`${reel.id}.mp4`);
+      expect(reel.posterUrl).toContain(`${reel.id}-poster.jpg`);
+      expect(reel.permalink).toBeUndefined();
+    }
+  });
+
   it("every saved Reel is usable", () => {
     expect(usableInstagramReels(GSM_INSTAGRAM_REELS)).toHaveLength(GSM_INSTAGRAM_REELS.length);
   });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play } from "lucide-react";
 import { InstagramBrandIcon } from "@/components/InstagramBrandIcon";
 import { Button } from "@/components/ui/button";
 import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
@@ -11,14 +11,13 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * One swipeable row of GSM's own portrait Reels. No video is requested until the visitor
- * chooses to load; then only the active card plays (muted, looping) while it is on screen.
+ * Curated GSM portrait previews. Only the active card loads and plays, muted and looping,
+ * while the row is visible. Self-hosted media needs no third-party consent step.
  */
 export function InstagramReelRow({ reels, profileUrl, handle }: Props) {
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(0);
   const [wantPlay, setWantPlay] = useState(false);
-  const [muted, setMuted] = useState(true);
   const [onScreen, setOnScreen] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const root = useRef<HTMLDivElement>(null);
@@ -29,7 +28,12 @@ export function InstagramReelRow({ reels, profileUrl, handle }: Props) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const io = new IntersectionObserver((entries) => setOnScreen(entries.some((e) => e.isIntersecting)), { threshold: 0.35 });
+    setWantPlay(!prefersReducedMotion());
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.35);
+      setOnScreen(visible);
+      if (visible) setLoaded(true);
+    }, { threshold: [0, 0.35] });
     io.observe(el);
     const visibility = () => setPageVisible(document.visibilityState === "visible");
     visibility();
@@ -43,18 +47,17 @@ export function InstagramReelRow({ reels, profileUrl, handle }: Props) {
     reels.forEach((reel, i) => {
       const v = videos.current.get(reel.id);
       if (!v) return;
-      v.muted = muted;
+      v.muted = true;
       if (i === active && shouldPlay) {
         v.play().catch((err: unknown) => {
           if (!(err instanceof DOMException) || err.name !== "NotAllowedError") return;
-          // Autoplay refused: fall back to muted, then to a tap-to-play button.
-          if (!v.muted) setMuted(true); else setWantPlay(false);
+          setWantPlay(false);
         });
       } else {
         v.pause();
       }
     });
-  }, [reels, loaded, active, wantPlay, onScreen, pageVisible, muted]);
+  }, [reels, loaded, active, wantPlay, onScreen, pageVisible]);
 
   const goTo = useCallback((index: number) => {
     const ul = list.current;
@@ -93,16 +96,8 @@ export function InstagramReelRow({ reels, profileUrl, handle }: Props) {
     goTo(Math.min(reels.length - 1, Math.max(0, active + (e.key === "ArrowRight" ? 1 : -1))));
   }
 
-  function toggleSound() {
-    const next = !muted;
-    const activeId = reels[active]?.id;
-    const v = activeId ? videos.current.get(activeId) : undefined;
-    if (v) v.muted = next;
-    setMuted(next);
-  }
-
   const current = reels[active];
-  const playing = loaded && wantPlay;
+  const playing = loaded && wantPlay && onScreen && pageVisible;
 
   return (
     <div ref={root} onKeyDown={onKey} className="mx-auto w-full max-w-[540px] overflow-hidden rounded-3xl border-2 border-accent/50 bg-card text-foreground shadow-xl" data-testid="instagram-reel-row">
@@ -123,16 +118,16 @@ export function InstagramReelRow({ reels, profileUrl, handle }: Props) {
             return (
               <li key={reel.id} data-reel data-active={isActive} data-playing={isPlaying} aria-label={`Reel ${i + 1} of ${reels.length}: ${reel.title}`} className="min-w-0 shrink-0 basis-[42%] snap-start snap-always">
                 <div className={`relative aspect-[9/16] overflow-hidden rounded-2xl bg-primary ring-2 transition-shadow ${isActive ? "ring-accent" : "ring-transparent"}`}>
-                  {loaded ? (
+                  {loaded && isActive ? (
                     <video
                       ref={(el) => { if (el) videos.current.set(reel.id, el); else videos.current.delete(reel.id); }}
                       src={reel.videoUrl}
                       {...(reel.posterUrl ? { poster: reel.posterUrl } : {})}
-                      muted loop playsInline preload="metadata"
+                      muted loop={isActive} playsInline preload="none"
                       className="h-full w-full object-contain"
                       aria-label={reel.title}
                     />
-                  ) : reel.posterUrl?.startsWith("/") ? (
+                  ) : reel.posterUrl ? (
                     <img src={reel.posterUrl} alt="" loading="lazy" className="h-full w-full object-contain" />
                   ) : (
                     <div aria-hidden="true" className="flex h-full w-full items-center justify-center p-3 text-center text-sm font-semibold text-primary-foreground">{reel.title}</div>
@@ -151,32 +146,22 @@ export function InstagramReelRow({ reels, profileUrl, handle }: Props) {
               <InstagramBrandIcon className="h-8 w-8" /> More Reels on Instagram
             </a>
           </li>
-          <li aria-hidden="true" className="shrink-0 basis-[10%]" />
+          <li aria-hidden="true" className="shrink-0 basis-[20%]" />
         </ul>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
-        {!loaded ? (
-          <Button type="button" className="min-h-12 w-full whitespace-normal rounded-xl" onClick={() => { setLoaded(true); setWantPlay(!prefersReducedMotion()); }}>
-            <Play className="h-4 w-4" /> Load &amp; play Reels
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" size="icon" className="hidden h-11 w-11 rounded-full sm:inline-flex" aria-label="Previous Reel" disabled={active === 0} onClick={() => goTo(active - 1)}><ChevronLeft className="h-5 w-5" /></Button>
+          <Button type="button" variant="outline" size="icon" className="hidden h-11 w-11 rounded-full sm:inline-flex" aria-label="Next Reel" disabled={active >= reels.length - 1} onClick={() => goTo(active + 1)}><ChevronRight className="h-5 w-5" /></Button>
+          <Button type="button" variant="outline" className="min-h-11 rounded-full" onClick={() => { setLoaded(true); setWantPlay((p) => !p); }}>
+            {playing ? <><Pause className="h-4 w-4" /> Pause</> : <><Play className="h-4 w-4" /> Play</>}
           </Button>
-        ) : (
-          <>
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" size="icon" className="hidden h-11 w-11 rounded-full sm:inline-flex" aria-label="Previous Reel" disabled={active === 0} onClick={() => goTo(active - 1)}><ChevronLeft className="h-5 w-5" /></Button>
-              <Button type="button" variant="outline" size="icon" className="hidden h-11 w-11 rounded-full sm:inline-flex" aria-label="Next Reel" disabled={active >= reels.length - 1} onClick={() => goTo(active + 1)}><ChevronRight className="h-5 w-5" /></Button>
-              <Button type="button" variant="outline" className="min-h-11 rounded-full" onClick={() => setWantPlay((p) => !p)}>
-                {playing ? <><Pause className="h-4 w-4" /> Pause</> : <><Play className="h-4 w-4" /> Play</>}
-              </Button>
-            </div>
-            <Button type="button" variant="outline" className="min-h-11 rounded-full" aria-pressed={!muted} onClick={toggleSound}>
-              {muted ? <><VolumeX className="h-4 w-4" /> Sound off</> : <><Volume2 className="h-4 w-4" /> Sound on</>}
-            </Button>
-          </>
-        )}
+        </div>
       </div>
+      <p className="px-4 pt-2 text-center text-sm text-muted-foreground">Curated GSM previews · Swipe to browse</p>
       <p role="status" className="px-4 pt-2 text-center text-sm text-muted-foreground">
-        {!loaded ? "Videos load only when you choose. Swipe to browse." : current ? `Reel ${active + 1} of ${reels.length}: ${current.title}${playing ? "" : " (paused, tap to play)"}` : ""}
+        {current ? `Reel ${active + 1} of ${reels.length}: ${current.title}${playing ? "" : " (paused, tap to play)"}` : ""}
       </p>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-3 border-t border-border p-4">
         <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline underline-offset-4"><ExternalLink className="h-4 w-4" /> Open Instagram</a>

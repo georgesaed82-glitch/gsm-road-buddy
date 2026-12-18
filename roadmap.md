@@ -52,4 +52,5 @@
 # Instagram Reel row
 
 - [x] Build the swipeable one-at-a-time Reel row for the Instagram section (home and Videos), TikTok untouched; verified with temporary clips, then removed them.
-- [ ] Waiting on George: the actual GSM Reel video files (MP4) and, optionally, each Reel's Instagram link, to fill `src/lib/instagram-reels.ts`. Until then the Instagram profile preview is shown.
+- [x] Populate the row with George's three authorised MP4 previews and actual posters, in the requested order; no sound control or third-party consent step.
+- [x] Verified all three real MP4s and genuine posters on Home and Videos at 320/390/430/1280px; phone finger swipes and desktop arrows reach the final clip, only one video loads/loops, manual and off-screen pause/resume work; reduced-motion tap playback passed. All 74 tests and homepage section-order checks passed. TikTok code unchanged; unpublished.
