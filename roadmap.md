@@ -43,3 +43,8 @@
 
 - [x] Inspect TikTok requests and eliminate the Videos-page creator embed script-loading waterfall without changing the homepage or consent.
 - [x] Genuine profile appeared in 0.9–1.5 seconds in Chromium/Firefox at 390/1280px with no overflow; homepage embed unchanged, TikTok consent visible, three focused tests and automatic build passed. WebKit crashed, so Safari timing remains unverified; unpublished.
+
+# Public profile showcases
+
+- [x] Replace homepage video with Instagram profile and stack TikTok/Instagram profiles on Videos, preserving remaining content.
+- [x] Verify profile links, click-to-load fallback behaviour, mobile layout and homepage order; leave unpublished.

@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { GsmVideoCard } from "@/components/GsmVideoCard";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ExternalLink, X } from "lucide-react";
 import { InstagramBrandIcon } from "@/components/InstagramBrandIcon";
 import { TikTokIcon } from "@/components/TikTokIcon";
 import { Button } from "@/components/ui/button";
@@ -7,87 +7,88 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { resolveTiktokUrl } from "@/lib/tiktok";
 import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
 import { resolveInstagramUrl } from "@/lib/instagram";
-import { FEATURED_GSM_VIDEO } from "@/lib/gsm-videos";
 
-const SOCIAL_BUTTON =
-  "h-12 w-full rounded-2xl bg-card px-6 text-base font-bold text-foreground shadow-[0_5px_0_0_rgba(0,0,0,0.45)] transition-transform hover:-translate-y-0.5 hover:bg-card/90 active:translate-y-0.5 sm:w-60";
-
-type GsmTikTokShowcaseProps = {
+type Props = {
   headingLevel?: "h1" | "h2";
   children?: ReactNode;
-  /** The section opens the page, so its cover image loads straight away. */
-  eagerCover?: boolean;
+  platform?: "instagram" | "tiktok";
 };
 
-export function GsmTikTokShowcase({ headingLevel = "h2", children, eagerCover = false }: GsmTikTokShowcaseProps) {
+/** A visitor's explicit choice is required before contacting either social service. */
+function ProfilePreview({ platform, url, handle }: { platform: "instagram" | "tiktok"; url: string; handle: string }) {
+  const [requested, setRequested] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [height, setHeight] = useState(600);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const name = platform === "instagram" ? "Instagram" : "TikTok";
+  const Icon = platform === "instagram" ? InstagramBrandIcon : TikTokIcon;
+  const profile = new URL(url);
+  const embedUrl = platform === "tiktok"
+    ? `${profile.origin}/embed/${profile.pathname.replace(/^\//, "")}?lang=en-GB`
+    : `${url.replace(/\/$/, "")}/embed/`;
+
+  useEffect(() => {
+    if (!requested) return;
+    const timeout = window.setTimeout(() => { setRequested(false); setUnavailable(true); }, 12000);
+    function receive(event: MessageEvent) {
+      if (event.source !== frame.current?.contentWindow || event.origin !== new URL(url).origin) return;
+      let data = event.data;
+      if (typeof data === "string") { try { data = JSON.parse(data); } catch { return; } }
+      const measured = Number(data?.height ?? data?.data?.height ?? data?.details?.height);
+      // Show only a profile that has reported its rendered dimensions, not an empty/error frame.
+      if (!Number.isFinite(measured) || measured < 200 || measured > 2200) return;
+      setHeight(measured);
+      setReady(true);
+      window.clearTimeout(timeout);
+    }
+    window.addEventListener("message", receive);
+    return () => { window.clearTimeout(timeout); window.removeEventListener("message", receive); };
+  }, [requested, url]);
+
+  return (
+    <div className="relative mx-auto w-full max-w-[540px] overflow-hidden rounded-3xl border-2 border-accent/50 bg-card text-foreground shadow-xl" data-testid={`${platform}-profile-preview`}>
+      {!ready && <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-8">
+        <img src={gsmLogo.url} width={853} height={861} loading="lazy" alt="GSM Driving School" className="h-24 w-24 rounded-full object-contain ring-2 ring-accent" />
+        <Icon className="h-8 w-8" />
+        <h3 className="font-display text-xl font-semibold">GSM on {name}</h3>
+        <p className="break-all font-semibold text-primary">{handle}</p>
+        <p className="text-sm text-muted-foreground">Driving tips from George and the GSM team. Browse our latest posts{platform === "instagram" ? " and Reels" : ""} on {name}.</p>
+        <Button type="button" className="min-h-12 w-full whitespace-normal rounded-xl" disabled={requested} onClick={() => { setUnavailable(false); setRequested(true); }}>
+          {requested ? `Opening ${name} preview…` : `Load ${name} profile preview`}
+        </Button>
+        <p role="status" className="text-sm text-muted-foreground">{unavailable ? `The ${name} preview is unavailable here. Open our profile directly to see the latest posts.` : `Choose to load ${name}’s official profile embed. You can also open the profile directly.`}</p>
+      </div>}
+      {requested && <iframe ref={frame} src={embedUrl} title={`GSM ${name} official profile preview`} style={{ height, visibility: ready ? "visible" : "hidden", position: ready ? "relative" : "absolute", top: 0 }} aria-hidden={!ready} tabIndex={ready ? 0 : -1} className="w-full border-0" onError={() => { setRequested(false); setUnavailable(true); setReady(false); }} />}
+      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-border p-4">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline underline-offset-4"><ExternalLink className="h-4 w-4" /> Open {name}</a>
+        {requested && <Button type="button" variant="ghost" className="min-h-11" onClick={() => { setRequested(false); setReady(false); }}><X className="h-4 w-4" /> Close preview</Button>}
+      </div>
+    </div>
+  );
+}
+
+export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "tiktok" }: Props) {
   const { social } = useSiteSettings();
-  const tiktok = resolveTiktokUrl(social.tiktok);
-  const instagram = resolveInstagramUrl(social.instagram);
+  const url = platform === "instagram" ? resolveInstagramUrl(social.instagram) : resolveTiktokUrl(social.tiktok);
+  const name = platform === "instagram" ? "Instagram" : "TikTok";
+  const handle = `@${new URL(url).pathname.split("/").filter(Boolean)[0]?.replace(/^@/, "") ?? ""}`;
+  const Icon = platform === "instagram" ? InstagramBrandIcon : TikTokIcon;
   const Heading = headingLevel;
 
   return (
-    <section className="border-y border-border bg-primary text-primary-foreground">
+    <section className="border-y border-border bg-primary text-primary-foreground" aria-label={`GSM ${name} showcase`}>
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:max-w-[1180px] lg:px-8 lg:py-12">
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-primary-foreground/70">
-          <span className="h-px w-8 bg-accent" /> Free driving videos
-        </div>
-        <Heading className="mt-4 font-display text-3xl font-medium leading-tight sm:text-4xl lg:text-[34px]">
-          Watch GSM on <span className="italic text-accent">TikTok</span>
-        </Heading>
-        <p className="mx-auto mt-3 hidden max-w-2xl text-center text-primary-foreground/80 lg:block">
-          Clear, practical driving tips from George and the GSM team, with step-by-step visual explanations.
-        </p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button asChild size="lg" className={SOCIAL_BUTTON}>
-            <a href={instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
-              <InstagramBrandIcon className="h-5 w-5" /> Follow on Instagram
-            </a>
-          </Button>
-          <Button asChild size="lg" className={SOCIAL_BUTTON}>
-            <a href={tiktok} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
-              <TikTokIcon className="h-5 w-5" /> Follow on TikTok
-            </a>
-          </Button>
-        </div>
-        <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)_minmax(0,1fr)] lg:items-center lg:gap-4">
-          <div className="hidden min-w-0 flex-col items-center text-center lg:flex lg:items-end" aria-hidden="true">
-            <img
-              src={gsmLogo.url}
-              alt=""
-              width={853}
-              height={861}
-              className="h-36 w-36 rounded-full bg-card object-contain shadow-xl ring-4 ring-accent lg:h-28 lg:w-28"
-            />
-            <p className="mt-5 max-w-[280px] font-display text-xl font-semibold uppercase leading-snug tracking-[0.12em] text-primary-foreground lg:mt-4 lg:max-w-[240px] lg:text-base">
-              George&apos;s School<br />of Motoring
-            </p>
-          </div>
-          <div className="mx-auto w-full max-w-[360px] lg:max-w-[390px]">
-            <GsmVideoCard
-              video={FEATURED_GSM_VIDEO}
-              badge="Featured video"
-              titleAs={headingLevel === "h1" ? "h2" : "h3"}
-              eagerCover={eagerCover}
-            />
-          </div>
-          <div className="hidden min-w-0 flex-col items-center text-center lg:flex lg:items-start" aria-hidden="true">
-            <p className="font-display text-6xl font-extrabold tracking-tight text-primary-foreground lg:text-5xl">GSM</p>
-            <p className="mt-1 whitespace-nowrap font-display text-lg font-semibold uppercase tracking-[0.18em] text-primary-foreground lg:text-sm">
-              Driving School
-            </p>
-            <span className="mt-4 h-0.5 w-full max-w-[260px] bg-accent lg:mt-3 lg:max-w-[200px]" />
-            <p className="mt-4 whitespace-nowrap text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground/85 lg:mt-3 lg:text-[10px]">
-              West London · Est. 2005
-            </p>
-          </div>
-        </div>
-        <p className="mt-3 text-xs text-primary-foreground/70">
-          The video loads TikTok&apos;s official player only when you choose it, and starts muted. If it doesn&apos;t load, use “Open on TikTok”.
-        </p>
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-primary-foreground/70"><span className="h-px w-8 bg-accent" /> Free driving videos</div>
+        <Heading className="mt-4 font-display text-3xl font-medium leading-tight sm:text-4xl lg:text-[34px]">Watch GSM on <span className="italic text-accent">{name}</span></Heading>
+        <p className="mx-auto mt-3 hidden max-w-2xl text-center text-primary-foreground/80 lg:block">Clear, practical driving tips from George and the GSM team, with step-by-step visual explanations.</p>
+        <p className="mt-4 break-all font-semibold text-primary-foreground">{handle}</p>
+        <Button asChild size="lg" className={`mt-5 min-h-12 w-full whitespace-normal rounded-2xl px-4 py-3 text-base font-bold shadow-lg sm:max-w-[540px] ${platform === "instagram" ? "gsm-instagram-follow" : "bg-tiktok text-tiktok-foreground hover:bg-tiktok/90"}`}>
+          <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2"><Icon className="h-6 w-6 shrink-0" /> Watch &amp; Follow on {name}</a>
+        </Button>
+        <div className="mt-6"><ProfilePreview key={url} platform={platform} url={url} handle={handle} /></div>
         {children}
-        <p className="mx-auto mt-8 max-w-2xl text-center text-primary-foreground/80 lg:hidden">
-          Clear, practical driving tips from George and the GSM team, with step-by-step visual explanations.
-        </p>
+        <p className="mx-auto mt-8 max-w-2xl text-center text-primary-foreground/80 lg:hidden">Clear, practical driving tips from George and the GSM team, with step-by-step visual explanations.</p>
       </div>
     </section>
   );

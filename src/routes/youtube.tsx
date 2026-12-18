@@ -11,7 +11,6 @@ import {
   Target,
 } from "lucide-react";
 import { GsmTikTokShowcase } from "@/components/GsmTikTokShowcase";
-import { GsmVideoGallery } from "@/components/GsmVideoGallery";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -77,9 +76,9 @@ function VideosPage() {
 
   return (
     <div className="bg-background">
-      {/* Featured video first */}
-      <GsmTikTokShowcase headingLevel="h1" eagerCover />
-      <GsmVideoGallery />
+      {/* Profile showcases stay vertically stacked at every width. */}
+      <GsmTikTokShowcase headingLevel="h1" />
+      <GsmTikTokShowcase platform="instagram" />
 
       {/* Intro */}
       <section className="border-b border-border">
@@ -131,7 +130,7 @@ function VideosPage() {
           <a href={tiktok} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4 hover:text-accent">
             TikTok
           </a>
-          . Videos only play when you choose to open them.
+          . Use the profile links above to browse the latest posts.
         </p>
       </section>
 

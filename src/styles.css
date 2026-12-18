@@ -382,3 +382,10 @@ html[dir="rtl"] video {
 }
 :root { --tiktok: #111111; --tiktok-foreground: #ffffff; --tiktok-cyan: #25f4ee; --tiktok-pink: #fe2c55; }
 @theme inline { --color-tiktok: var(--tiktok); --color-tiktok-foreground: var(--tiktok-foreground); --color-tiktok-cyan: var(--tiktok-cyan); --color-tiktok-pink: var(--tiktok-pink); }
+
+/* Instagram's requested brand gradient is confined to its profile follow button. */
+.gsm-instagram-follow {
+  background: linear-gradient(115deg, #833ab4, #c13584, #e1306c, #bc521f);
+  color: #fff;
+}
+.gsm-instagram-follow:hover { filter: brightness(1.08); }
