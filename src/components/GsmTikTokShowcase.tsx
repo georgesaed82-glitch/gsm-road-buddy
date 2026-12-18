@@ -4,9 +4,11 @@ import { InstagramBrandIcon } from "@/components/InstagramBrandIcon";
 import { TikTokIcon } from "@/components/TikTokIcon";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { resolveTiktokUrl } from "@/lib/tiktok";
+import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
 import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
-import { resolveInstagramUrl } from "@/lib/instagram";
+import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
+
+import { safeProfileUrl } from "@/lib/social-profile";
 
 type Props = {
   headingLevel?: "h1" | "h2";
@@ -70,7 +72,9 @@ function ProfilePreview({ platform, url, handle }: { platform: "instagram" | "ti
 
 export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "tiktok" }: Props) {
   const { social } = useSiteSettings();
-  const url = platform === "instagram" ? resolveInstagramUrl(social.instagram) : resolveTiktokUrl(social.tiktok);
+  const url = platform === "instagram"
+    ? safeProfileUrl(resolveInstagramUrl(social.instagram), INSTAGRAM_PROFILE_URL)
+    : safeProfileUrl(resolveTiktokUrl(social.tiktok), TIKTOK_PROFILE_URL);
   const name = platform === "instagram" ? "Instagram" : "TikTok";
   const handle = `@${new URL(url).pathname.split("/").filter(Boolean)[0]?.replace(/^@/, "") ?? ""}`;
   const Icon = platform === "instagram" ? InstagramBrandIcon : TikTokIcon;
