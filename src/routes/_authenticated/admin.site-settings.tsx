@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { listAllSiteSettings, upsertSiteSetting } from "@/lib/cms.functions";
 import { DEFAULT_INSTAGRAM_FOLLOWERS, isValidInstagramFollowers } from "@/lib/instagram";
+import { InstagramFollowerSyncSettings } from "@/components/InstagramFollowerSyncSettings";
 export const Route = createFileRoute("/_authenticated/admin/site-settings")({
   head: () => ({ meta: [{ title: "Site settings · Admin" }] }),
   component: SiteSettingsPage,
@@ -216,7 +217,7 @@ function SiteSettingsPage() {
                   onChange={(e) => setSocial({ ...social, instagram_followers: e.target.value === "" ? undefined : Number(e.target.value) })}
                 />
                 <p id="instagram-followers-help" className="mt-1 text-sm text-muted-foreground">
-                  Optional manual snapshot. Leave blank to show 7,444 for the GSM account.
+                  Optional manual snapshot, used until the automatic count below has succeeded. Leave blank to show 7,444 for the GSM account.
                 </p>
               </div>
               <div>
@@ -240,6 +241,7 @@ function SiteSettingsPage() {
               <Save className="mr-2 h-4 w-4" />
               {saving === "social" ? "Saving…" : "Save social"}
             </Button>
+            <InstagramFollowerSyncSettings />
           </CardContent>
         </Card>
 

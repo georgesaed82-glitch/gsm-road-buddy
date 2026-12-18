@@ -9,6 +9,10 @@ import gsmSocialProfile from "@/assets/gsm-social-profile.jpeg.asset.json";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramFollowers, resolveInstagramUrl } from "@/lib/instagram";
 
 import { safeProfileUrl } from "@/lib/social-profile";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getSyncedInstagramFollowers } from "@/lib/instagram-followers.functions";
+import { INSTAGRAM_SYNC_USERNAME, instagramUsername } from "@/lib/instagram-followers";
 import { InstagramReelRow } from "@/components/InstagramReelRow";
 import { GSM_INSTAGRAM_REELS, usableInstagramReels } from "@/lib/instagram-reels";
 
@@ -83,8 +87,12 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "t
   const Heading = headingLevel;
   // Real GSM Reels replace the Instagram profile preview; TikTok always keeps its profile embed.
   const reels = platform === "instagram" ? usableInstagramReels(GSM_INSTAGRAM_REELS) : [];
+  // The automatic count wins once a check has succeeded; until then the manual snapshot stays.
+  const fetchSynced = useServerFn(getSyncedInstagramFollowers);
+  const syncedQuery = useQuery({ queryKey: ["instagram-followers-synced"], queryFn: () => fetchSynced(), enabled: platform === "instagram", staleTime: 5 * 60_000 });
+  const syncedFollowers = platform === "instagram" && instagramUsername(url) === INSTAGRAM_SYNC_USERNAME ? syncedQuery.data?.count ?? null : null;
   const instagramFollowers = platform === "instagram"
-    ? resolveInstagramFollowers(social.instagram_followers, url)
+    ? syncedFollowers ?? resolveInstagramFollowers(social.instagram_followers, url)
     : undefined;
 
   return (
@@ -98,7 +106,7 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "t
           <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2"><Icon className="h-6 w-6 shrink-0" /> Watch &amp; Follow on {name}</a>
         </Button>
         <div className="mt-6">{platform === "instagram" && reels.length > 0
-          ? <InstagramReelRow reels={reels} profileUrl={url} handle={handle} followers={instagramFollowers} />
+          ? <InstagramReelRow reels={reels} profileUrl={url} handle={handle} followers={instagramFollowers} followersSynced={syncedFollowers !== null} />
           : <ProfilePreview key={url} platform={platform} url={url} handle={handle} />}</div>
         {children}
         <p className="mx-auto mt-8 max-w-2xl text-center text-primary-foreground/80 lg:hidden">Clear, practical driving tips from George and the GSM team, with step-by-step visual explanations.</p>

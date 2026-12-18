@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import gsmSocialProfile from "@/assets/gsm-social-profile.jpeg.asset.json";
 import type { InstagramReel } from "@/lib/instagram-reels";
 
-type Props = { reels: InstagramReel[]; profileUrl: string; handle: string; followers?: number };
+type Props = { reels: InstagramReel[]; profileUrl: string; handle: string; followers?: number; followersSynced?: boolean };
 
 const followerFormatter = new Intl.NumberFormat("en-GB");
 
@@ -16,7 +16,7 @@ const prefersReducedMotion = () =>
  * Curated GSM portrait previews. Only the active card loads and plays, muted and looping,
  * while the row is visible. Self-hosted media needs no third-party consent step.
  */
-export function InstagramReelRow({ reels, profileUrl, handle, followers }: Props) {
+export function InstagramReelRow({ reels, profileUrl, handle, followers, followersSynced = false }: Props) {
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(0);
   const [wantPlay, setWantPlay] = useState(false);
@@ -109,7 +109,7 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers }: Props
           <p className="truncate font-semibold text-primary">{handle}</p>
           <p className="truncate text-sm text-muted-foreground">George’s School of Motoring</p>
           {followers !== undefined && (
-            <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 leading-5" data-testid="instagram-followers" title="Manually updated follower snapshot">
+            <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 leading-5" data-testid="instagram-followers" title={followersSynced ? "Follower count checked automatically" : "Manually updated follower snapshot"} data-source={followersSynced ? "synced" : "manual"}>
               <span className="text-base font-bold text-foreground">{followerFormatter.format(followers)}</span>
               <span className="text-sm text-muted-foreground">followers</span>
             </p>
