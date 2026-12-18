@@ -389,3 +389,8 @@ html[dir="rtl"] video {
   color: #fff;
 }
 .gsm-instagram-follow:hover { filter: brightness(1.08); }
+
+/* Instagram Reel row: swipe only, no visible scrollbar; smooth unless the visitor prefers less motion. */
+.gsm-reel-scroller { scrollbar-width: none; scroll-behavior: smooth; }
+.gsm-reel-scroller::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .gsm-reel-scroller { scroll-behavior: auto; } }

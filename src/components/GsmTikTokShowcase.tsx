@@ -9,6 +9,8 @@ import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
 
 import { safeProfileUrl } from "@/lib/social-profile";
+import { InstagramReelRow } from "@/components/InstagramReelRow";
+import { GSM_INSTAGRAM_REELS, usableInstagramReels } from "@/lib/instagram-reels";
 
 type Props = {
   headingLevel?: "h1" | "h2";
@@ -79,6 +81,8 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "t
   const handle = `@${new URL(url).pathname.split("/").filter(Boolean)[0]?.replace(/^@/, "") ?? ""}`;
   const Icon = platform === "instagram" ? InstagramBrandIcon : TikTokIcon;
   const Heading = headingLevel;
+  // Real GSM Reels replace the Instagram profile preview; TikTok always keeps its profile embed.
+  const reels = platform === "instagram" ? usableInstagramReels(GSM_INSTAGRAM_REELS) : [];
 
   return (
     <section className="border-y border-border bg-primary text-primary-foreground" aria-label={`GSM ${name} showcase`}>
@@ -90,7 +94,9 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "t
         <Button asChild size="lg" className={`mt-5 min-h-12 w-full whitespace-normal rounded-2xl px-4 py-3 text-base font-bold shadow-lg sm:max-w-[540px] ${platform === "instagram" ? "gsm-instagram-follow" : "bg-tiktok text-tiktok-foreground hover:bg-tiktok/90"}`}>
           <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2"><Icon className="h-6 w-6 shrink-0" /> Watch &amp; Follow on {name}</a>
         </Button>
-        <div className="mt-6"><ProfilePreview key={url} platform={platform} url={url} handle={handle} /></div>
+        <div className="mt-6">{platform === "instagram" && reels.length > 0
+          ? <InstagramReelRow reels={reels} profileUrl={url} handle={handle} />
+          : <ProfilePreview key={url} platform={platform} url={url} handle={handle} />}</div>
         {children}
         <p className="mx-auto mt-8 max-w-2xl text-center text-primary-foreground/80 lg:hidden">Clear, practical driving tips from George and the GSM team, with step-by-step visual explanations.</p>
       </div>

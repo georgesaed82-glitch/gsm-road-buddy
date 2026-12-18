@@ -48,3 +48,8 @@
 
 - [x] Replace homepage video with Instagram profile and stack TikTok/Instagram profiles on Videos, preserving remaining content.
 - [x] Verify profile links, click-to-load fallback behaviour, mobile layout and homepage order; leave unpublished.
+
+# Instagram Reel row
+
+- [x] Build the swipeable one-at-a-time Reel row for the Instagram section (home and Videos), TikTok untouched; verified with temporary clips, then removed them.
+- [ ] Waiting on George: the actual GSM Reel video files (MP4) and, optionally, each Reel's Instagram link, to fill `src/lib/instagram-reels.ts`. Until then the Instagram profile preview is shown.
