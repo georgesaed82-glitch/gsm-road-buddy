@@ -5,7 +5,7 @@ import { TikTokIcon } from "@/components/TikTokIcon";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
-import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
+import gsmSocialProfile from "@/assets/gsm-social-profile.jpeg.asset.json";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramFollowers, resolveInstagramUrl } from "@/lib/instagram";
 
 import { safeProfileUrl } from "@/lib/social-profile";
@@ -53,7 +53,7 @@ function ProfilePreview({ platform, url, handle }: { platform: "instagram" | "ti
   return (
     <div className="relative mx-auto w-full max-w-[540px] overflow-hidden rounded-3xl border-2 border-accent/50 bg-card text-foreground shadow-xl" data-testid={`${platform}-profile-preview`}>
       {!ready && <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-8">
-        <img src={gsmLogo.url} width={853} height={861} loading="lazy" alt="GSM Driving School" className="h-24 w-24 rounded-full object-contain ring-2 ring-accent" />
+        <img src={gsmSocialProfile.url} width={569} height={569} loading="lazy" alt="GSM Driving School car-and-trees profile photo" className="h-24 w-24 rounded-full object-cover ring-2 ring-accent" />
         <Icon className="h-8 w-8" />
         <h3 className="font-display text-xl font-semibold">GSM on {name}</h3>
         <p className="break-all font-semibold text-primary">{handle}</p>
