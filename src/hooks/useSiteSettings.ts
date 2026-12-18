@@ -18,7 +18,7 @@ export type BusinessInfo = {
   email: string;
   address: string;
 };
-export type SocialLinks = { facebook: string; instagram: string; tiktok: string; youtube: string };
+export type SocialLinks = { facebook: string; instagram: string; tiktok: string; youtube: string; instagram_followers?: number };
 export type OpeningHours = Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", string>;
 
 const DEFAULT_BUSINESS: BusinessInfo = {

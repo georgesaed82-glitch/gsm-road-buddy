@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
 import type { InstagramReel } from "@/lib/instagram-reels";
 
-type Props = { reels: InstagramReel[]; profileUrl: string; handle: string };
+type Props = { reels: InstagramReel[]; profileUrl: string; handle: string; followers?: number };
+
+const followerFormatter = new Intl.NumberFormat("en-GB");
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -14,7 +16,7 @@ const prefersReducedMotion = () =>
  * Curated GSM portrait previews. Only the active card loads and plays, muted and looping,
  * while the row is visible. Self-hosted media needs no third-party consent step.
  */
-export function InstagramReelRow({ reels, profileUrl, handle }: Props) {
+export function InstagramReelRow({ reels, profileUrl, handle, followers }: Props) {
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(0);
   const [wantPlay, setWantPlay] = useState(false);
@@ -106,6 +108,12 @@ export function InstagramReelRow({ reels, profileUrl, handle }: Props) {
         <div className="min-w-0">
           <p className="truncate font-semibold text-primary">{handle}</p>
           <p className="truncate text-sm text-muted-foreground">George’s School of Motoring</p>
+          {followers !== undefined && (
+            <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 leading-5" data-testid="instagram-followers" title="Manually updated follower snapshot">
+              <span className="text-base font-bold text-foreground">{followerFormatter.format(followers)}</span>
+              <span className="text-sm text-muted-foreground">followers</span>
+            </p>
+          )}
         </div>
         <InstagramBrandIcon className="h-8 w-8 shrink-0" />
       </div>

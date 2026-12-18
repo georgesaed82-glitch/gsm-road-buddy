@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { listAllSiteSettings, upsertSiteSetting } from "@/lib/cms.functions";
+import { DEFAULT_INSTAGRAM_FOLLOWERS, isValidInstagramFollowers } from "@/lib/instagram";
 export const Route = createFileRoute("/_authenticated/admin/site-settings")({
   head: () => ({ meta: [{ title: "Site settings · Admin" }] }),
   component: SiteSettingsPage,
@@ -25,7 +26,7 @@ type BusinessValue = {
   address?: string;
 };
 type HoursValue = Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", string>;
-type SocialValue = { facebook?: string; instagram?: string; tiktok?: string; youtube?: string };
+type SocialValue = { facebook?: string; instagram?: string; tiktok?: string; youtube?: string; instagram_followers?: number };
 type FooterValue = { copy?: string; disclaimer?: string };
 
 function SiteSettingsPage() {
@@ -76,6 +77,14 @@ function SiteSettingsPage() {
     } finally {
       setSaving(null);
     }
+  };
+
+  const saveSocial = () => {
+    if (social.instagram_followers !== undefined && !isValidInstagramFollowers(social.instagram_followers)) {
+      toast.error("Instagram followers must be a whole number of 0 or more.");
+      return;
+    }
+    void save("social", social);
   };
 
   return (
@@ -193,6 +202,24 @@ function SiteSettingsPage() {
                 />
               </div>
               <div>
+                <Label htmlFor="instagram-followers">Instagram followers</Label>
+                <Input
+                  id="instagram-followers"
+                  className="mt-1"
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  placeholder={String(DEFAULT_INSTAGRAM_FOLLOWERS)}
+                  aria-describedby="instagram-followers-help"
+                  value={social.instagram_followers ?? ""}
+                  onChange={(e) => setSocial({ ...social, instagram_followers: e.target.value === "" ? undefined : Number(e.target.value) })}
+                />
+                <p id="instagram-followers-help" className="mt-1 text-sm text-muted-foreground">
+                  Optional manual snapshot. Leave blank to show 7,444 for the GSM account.
+                </p>
+              </div>
+              <div>
                 <Label>TikTok URL</Label>
                 <Input
                   className="mt-1"
@@ -209,7 +236,7 @@ function SiteSettingsPage() {
                 />
               </div>
             </div>
-            <Button onClick={() => save("social", social)} disabled={saving === "social"}>
+            <Button onClick={saveSocial} disabled={saving === "social"}>
               <Save className="mr-2 h-4 w-4" />
               {saving === "social" ? "Saving…" : "Save social"}
             </Button>

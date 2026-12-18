@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
 import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
-import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
+import { INSTAGRAM_PROFILE_URL, resolveInstagramFollowers, resolveInstagramUrl } from "@/lib/instagram";
 
 import { safeProfileUrl } from "@/lib/social-profile";
 import { InstagramReelRow } from "@/components/InstagramReelRow";
@@ -83,6 +83,9 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "t
   const Heading = headingLevel;
   // Real GSM Reels replace the Instagram profile preview; TikTok always keeps its profile embed.
   const reels = platform === "instagram" ? usableInstagramReels(GSM_INSTAGRAM_REELS) : [];
+  const instagramFollowers = platform === "instagram"
+    ? resolveInstagramFollowers(social.instagram_followers, url)
+    : undefined;
 
   return (
     <section className="border-y border-border bg-primary text-primary-foreground" aria-label={`GSM ${name} showcase`}>
@@ -95,7 +98,7 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "t
           <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2"><Icon className="h-6 w-6 shrink-0" /> Watch &amp; Follow on {name}</a>
         </Button>
         <div className="mt-6">{platform === "instagram" && reels.length > 0
-          ? <InstagramReelRow reels={reels} profileUrl={url} handle={handle} />
+          ? <InstagramReelRow reels={reels} profileUrl={url} handle={handle} followers={instagramFollowers} />
           : <ProfilePreview key={url} platform={platform} url={url} handle={handle} />}</div>
         {children}
         <p className="mx-auto mt-8 max-w-2xl text-center text-primary-foreground/80 lg:hidden">Clear, practical driving tips from George and the GSM team, with step-by-step visual explanations.</p>
