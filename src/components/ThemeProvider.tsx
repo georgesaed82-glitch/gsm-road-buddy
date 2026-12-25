@@ -56,20 +56,8 @@ function applyTokens(tokens: Partial<ThemeTokens>) {
       root.style.setProperty("--theme-mobile-section-spacing", tokens.mobile.sectionSpacing);
   }
 
-  // Brand: favicon + document title fallback
-  if (tokens.brand?.faviconUrl) {
-    const existing = document.querySelector<HTMLLinkElement>(
-      "link[rel~='icon'][data-theme-managed='1']",
-    );
-    if (existing) existing.href = tokens.brand.faviconUrl;
-    else {
-      const link = document.createElement("link");
-      link.rel = "icon";
-      link.dataset.themeManaged = "1";
-      link.href = tokens.brand.faviconUrl;
-      document.head.appendChild(link);
-    }
-  }
+  // The approved website icons are owned by the server-rendered head,
+  // not saved theme tokens (which may still contain an older favicon).
 }
 
 function loadGoogleFonts(fonts: string[]) {

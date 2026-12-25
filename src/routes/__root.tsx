@@ -1,5 +1,6 @@
 import { installContactLinkTracking } from "@/lib/contactLinkTracking";
 import { BUSINESS, LESSON_HOURS } from "@/lib/business";
+import gsmLogo from "@/assets/gsm-purple-badge.png.asset.json";
 import { publicAreas } from "@/data/areas";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -198,19 +199,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "apple-touch-icon",
         sizes: "180x180",
-        href: "/__l5e/assets-v1/7526de4a-499d-4b8f-bcd5-30e94b82edad/apple-touch-icon-v2.png",
+        href: "/apple-touch-icon.png",
       },
       {
         rel: "icon",
         type: "image/png",
         sizes: "192x192",
-        href: "/__l5e/assets-v1/5db92e81-b523-4022-a421-a8de1ed9bc76/icon-192-v2.png",
+        href: "/favicon.png",
       },
       {
         rel: "icon",
         type: "image/png",
         sizes: "512x512",
-        href: "/__l5e/assets-v1/60df6c50-a56f-4b12-8bc2-6d1f4c55ed4c/icon-512-v2.png",
+        href: "/favicon-512.png",
       },
     ],
     scripts: [
@@ -223,6 +224,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: BUSINESS.name,
           alternateName: BUSINESS.legalName,
           url: BUSINESS.url,
+          logo: `${BUSINESS.url}${gsmLogo.url}`,
           telephone: `+${BUSINESS.phoneIntl}`,
           email: BUSINESS.email,
           description:

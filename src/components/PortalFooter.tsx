@@ -1,4 +1,4 @@
-import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
+import gsmLogo from "@/assets/gsm-purple-badge.png.asset.json";
 
 export function PortalFooter() {
   return (
@@ -9,7 +9,7 @@ export function PortalFooter() {
           alt="GSM Driving School logo"
           width={96}
           height={96}
-          className="h-20 w-20 rounded-full object-cover shadow-lg ring-2 ring-white/20 sm:h-24 sm:w-24"
+          className="h-20 w-20 rounded-full object-contain shadow-lg ring-2 ring-white/20 sm:h-24 sm:w-24"
         />
       </div>
     </footer>

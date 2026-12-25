@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play } from "lucide-react";
 import { InstagramBrandIcon } from "@/components/InstagramBrandIcon";
 import { Button } from "@/components/ui/button";
-import gsmSocialProfile from "@/assets/gsm-social-profile.jpeg.asset.json";
+import gsmSocialProfile from "@/assets/gsm-purple-badge.png.asset.json";
 import type { InstagramReel } from "@/lib/instagram-reels";
 import { freshnessLabel } from "@/lib/social-followers";
 
@@ -105,7 +105,7 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers, followe
   return (
     <div ref={root} onKeyDown={onKey} className="mx-auto w-full max-w-[540px] overflow-hidden rounded-3xl border-2 border-accent/50 bg-card text-foreground shadow-xl" data-testid="instagram-reel-row">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4">
-        <img src={gsmSocialProfile.url} width={569} height={569} loading="lazy" alt="GSM Driving School car-and-trees profile photo" className="h-14 w-14 rounded-full object-cover ring-2 ring-accent" />
+        <img src={gsmSocialProfile.url} width={512} height={512} loading="lazy" alt="GSM Driving School car-and-trees profile photo" className="h-14 w-14 rounded-full object-contain ring-2 ring-accent" />
         <div className="min-w-0">
           <p className="truncate font-semibold text-primary">{handle}</p>
           <p className="truncate text-sm text-muted-foreground">George’s School of Motoring</p>

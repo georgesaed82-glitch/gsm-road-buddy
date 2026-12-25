@@ -19,6 +19,7 @@ import { resolveInstagramUrl } from "@/lib/instagram";
 import { resolveTiktokUrl } from "@/lib/tiktok";
 import { TikTokIcon } from "@/components/TikTokIcon";
 import { ANALYTICS_PREFERENCES_EVENT } from "@/lib/google-analytics";
+import gsmLogo from "@/assets/gsm-purple-badge.png.asset.json";
 
 const ALL_FOOTER_LINKS = [
   { to: "/services", label: "Explore Services", icon: Car },
@@ -43,6 +44,7 @@ export function Footer() {
         {/* Top: logo */}
         <div className="flex flex-col items-center gap-2 text-center">
           <Link to="/" aria-label="GSM Driving School — Home" className="inline-block">
+            <img src={gsmLogo.url} alt="GSM Driving School — Est. 2005 circular badge" width={512} height={512} loading="lazy" className="mx-auto mb-2 h-16 w-16 rounded-full object-contain" />
             <span className="block font-display text-lg font-extrabold uppercase tracking-wide text-primary-foreground [text-shadow:0_1px_0_rgba(0,0,0,0.25),0_2px_0_rgba(0,0,0,0.2),0_4px_8px_rgba(0,0,0,0.4)]">
               GSM Driving School
             </span>

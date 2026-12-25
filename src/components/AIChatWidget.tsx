@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X, Send, Loader2 } from "lucide-react";
-import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
+import gsmLogo from "@/assets/gsm-purple-badge.png.asset.json";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listSiteSettings } from "@/lib/cms.functions";

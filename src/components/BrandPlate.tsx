@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import gsmLogo from "@/assets/gsm-logo.jpeg.asset.json";
+import gsmLogo from "@/assets/gsm-purple-badge.png.asset.json";
 import { cn } from "@/lib/utils";
 
 type Size = "xs" | "sm" | "md" | "lg" | "xl" | "hero";
@@ -42,9 +42,9 @@ export function BrandPlate({
         <img
           src={gsmLogo.url}
           alt="GSM Driving School — Est. 2005 circular badge"
-          width={853}
-          height={861}
-          className="h-full w-full rounded-full object-contain p-[1px]"
+          width={512}
+          height={512}
+          className="h-full w-full rounded-full object-contain"
         />
       </span>
 
