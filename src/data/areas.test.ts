@@ -45,4 +45,35 @@ describe("area pages", () => {
     expect(msg).toContain("driving lessons in East Acton (W3)");
     expect(msg).toContain("My postcode");
   });
+
+  it("keeps Queensway north-flowing with signs and pedestrians, not a southbound turn", () => {
+    const a = publicAreas.find((x) => x.slug === "queensway")!;
+    const t = textOf(a);
+    expect(t).toContain("north-flowing traffic");
+    expect(t).toContain("Kensington Gardens");
+    expect(t).toContain("direction signs");
+    expect(t).not.toMatch(/Emerging there|Joining the Bayswater Road|southbound|southern end|turn (left|right)/i);
+  });
+
+  it("describes actual lane signs around South Kensington, not a blanket one-way system", () => {
+    const t = textOf(publicAreas.find((x) => x.slug === "south-kensington")!);
+    expect(t).toContain("actual lane signs and road markings");
+    expect(t).toContain("museums");
+    expect(t).not.toMatch(/one-way system|one-way streets/i);
+  });
+
+  it("makes hill starts conditional and removes exact-place incline and test-centre directions", () => {
+    for (const slug of ["notting-hill", "ladbroke-grove"]) {
+      expect(textOf(publicAreas.find((x) => x.slug === slug)!)).toContain("suitable slope");
+    }
+    for (const a of publicAreas) {
+      expect(textOf(a)).not.toMatch(/southern end of Ladbroke Grove climbs|residential hill|direction of Greenford test centre|usually teaches towards/);
+    }
+  });
+
+  it("has no semicolons in the revised public area prose", () => {
+    for (const a of publicAreas) {
+      expect([a.summary, a.metaDescription, textOf(a)].join(" "), a.slug).not.toContain(";");
+    }
+  });
 });

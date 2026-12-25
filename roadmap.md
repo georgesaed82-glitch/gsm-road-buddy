@@ -54,3 +54,10 @@
 - [x] Build the swipeable one-at-a-time Reel row for the Instagram section (home and Videos), TikTok untouched; verified with temporary clips, then removed them.
 - [x] Populate the row with George's three authorised MP4 previews and actual posters, in the requested order; no sound control or third-party consent step.
 - [x] Verified all three real MP4s and genuine posters on Home and Videos at 320/390/430/1280px; phone finger swipes and desktop arrows reach the final clip, only one video loads/loops, manual and off-screen pause/resume work; reduced-motion tap playback passed. All 74 tests and homepage section-order checks passed. TikTok code unchanged; unpublished.
+
+# Public local search follow-up
+
+- [x] Correct local-road advice and conditional hill-start practice without data changes.
+- [x] Add compact full Areas links, preserve W8 then W11 and update global schema description.
+- [x] Align existing assistant published rates, areas, hours and enquiry-only guardrails.
+- [x] Run focused tests and local phone/page checks, save without publishing.

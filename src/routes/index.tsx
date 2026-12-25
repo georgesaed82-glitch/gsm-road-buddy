@@ -993,7 +993,7 @@ function LocalAreasSection() {
           Driving lessons near you in West London
         </h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Local pick-ups for automatic and manual lessons across these postcodes.
+          Automatic and manual lessons across these postcodes, with meeting points agreed by arrangement.
         </p>
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {LOCAL_AREAS.map((a) => (
@@ -1020,7 +1020,7 @@ function LocalAreasSection() {
           ))}
         </ul>
         <div className="mt-5 flex flex-wrap gap-4 text-sm">
-          <Link to="/areas" className="font-medium text-primary underline underline-offset-4 hover:text-accent">All areas</Link>
+          <Link to="/areas" className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 hover:text-accent">Browse all lesson areas</Link>
           <Link to="/pricing" className="font-medium text-primary underline underline-offset-4 hover:text-accent">Prices &amp; packages</Link>
           <Link to="/services" className="font-medium text-primary underline underline-offset-4 hover:text-accent">Practical lessons</Link>
         </div>

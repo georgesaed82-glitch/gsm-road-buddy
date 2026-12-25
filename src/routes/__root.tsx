@@ -226,7 +226,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           telephone: `+${BUSINESS.phoneIntl}`,
           email: BUSINESS.email,
           description:
-            "Manual and automatic driving lessons in West London since 2005 — Notting Hill, High Street Kensington, Holland Park, North Kensington, Bayswater and Shepherd's Bush.",
+            "Manual and automatic driving lessons across West London since 2005, including High Street Kensington (W8) and Notting Hill (W11). Meeting points agreed by arrangement.",
           priceRange: "££",
           foundingDate: String(BUSINESS.foundingYear),
           address: {

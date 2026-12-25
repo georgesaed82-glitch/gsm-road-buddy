@@ -102,7 +102,7 @@ export const areas: AreaPage[] = [
     highlights: [
       "Notting Hill Gate is one of our usual meeting options — the exact point is agreed when you book",
       "Patient one-to-one lessons for beginners, nervous learners and test preparation",
-      "George's automatic lessons from £70 per hour on weekdays; lesson length agreed when you book",
+      "George's automatic lessons from £70 per hour on weekdays. Lesson length agreed when you book",
     ],
     routes:
       "Each lesson follows your stage: control and confidence first, then junctions, roundabouts, busier traffic and independent driving, building towards test standard at a pace agreed with your instructor.",
@@ -113,7 +113,7 @@ export const areas: AreaPage[] = [
       },
       {
         q: "Which test centre will I use?",
-        a: "Test centres are agreed with your instructor. George usually teaches towards Greenford, Southall and Isleworth.",
+        a: "Discuss a suitable test centre with your instructor. Lesson practice is chosen for your needs and road conditions, not a promised test route or direction.",
       },
       {
         q: "What are the lesson terms?",
@@ -142,7 +142,7 @@ export const areas: AreaPage[] = [
     advice: [
       {
         title: "Manual lessons in W11",
-        text: "Manual lessons in Notting Hill are taught by instructors from the GSM team. W11 has slopes as well as flat streets, so clutch control, hill starts and smooth low-speed gear changes come up naturally once the basics are in place. Team instructors' prices and availability are confirmed when you enquire.",
+        text: "Manual lessons in Notting Hill are taught by instructors from the GSM team. Lessons build clutch control and smooth low-speed gear changes on suitable roads. Hill-start practice is introduced when your control is ready and your instructor finds a suitable slope. Team instructors' prices and availability are confirmed when you enquire.",
       },
       {
         title: "Narrow streets and meeting traffic",
@@ -245,7 +245,7 @@ export const areas: AreaPage[] = [
     highlights: [
       "Bayswater and Paddington are usual meeting options — agreed when you book",
       "Calm, structured lessons — ideal for first-time and nervous learners",
-      "Payment before lessons; lesson length agreed at booking",
+      "Payment before lessons. Lesson length agreed at booking",
     ],
     routes:
       "Lessons move from the basics to confident everyday driving in central West London traffic, with test preparation once you're ready.",
@@ -260,7 +260,7 @@ export const areas: AreaPage[] = [
       },
       {
         q: "Which test centre will I use?",
-        a: "Test centres are agreed with your instructor. George usually teaches towards Greenford, Southall and Isleworth.",
+        a: "Discuss a suitable test centre with your instructor. Lesson practice is chosen for your needs and road conditions, not a promised test route or direction.",
       },
     ],
   },
@@ -282,11 +282,11 @@ export const areas: AreaPage[] = [
     faqs: [
       {
         q: "Which test centre will I use?",
-        a: "Test centres are agreed with your instructor. George usually teaches towards Greenford, Southall and Isleworth.",
+        a: "Discuss a suitable test centre with your instructor. Lesson practice is chosen for your needs and road conditions, not a promised test route or direction.",
       },
       {
         q: "Are lessons one-to-one?",
-        a: "Yes, always one-to-one. Automatic lessons are with George; manual lessons are with an instructor from the GSM team.",
+        a: "Yes, always one-to-one. Automatic lessons are with George. Manual lessons are with an instructor from the GSM team.",
       },
       {
         q: "What are the lesson terms?",
@@ -331,23 +331,23 @@ export const areas: AreaPage[] = [
     nearbyPostcodes: ["W8", "W14"],
     lastModified: "2026-12-25",
     summary:
-      "Lessons for South Kensington learners, with practical help for one-way streets, the Cromwell Road and areas with heavy foot traffic near the museums.",
+      "Lessons for South Kensington learners, with practical help for lane signs around the station, Cromwell Road and museum foot traffic.",
     metaDescription:
-      "Driving lessons for South Kensington (SW7) learners. Patient one-to-one tuition for one-way streets and busy main roads. Meeting point by arrangement.",
+      "Driving lessons in South Kensington (SW7). Patient tuition for lane signs, station traffic and museum pedestrians. Meeting point by arrangement.",
     intro:
       "Driving lessons for learners in South Kensington (SW7) with GSM Driving School, teaching West London since 2005. Automatic lessons with George, manual lessons with the GSM team, and a meeting point agreed with you when you book.",
     highlights: [
       "Meeting point agreed by arrangement — GSM has no office or fixed pickup point in SW7",
-      "Step-by-step practice for one-way streets, lane choice and busy pedestrian areas",
+      "Step-by-step practice for lane signs, road markings and busy pedestrian areas",
       "Automatic with George, manual with the GSM team, subject to availability",
     ],
     routes:
-      "Lessons follow your stage rather than a fixed route. Beginners start somewhere quiet and suitable; as you progress, your instructor adds one-way streets, multi-lane main roads and independent driving, then test preparation.",
+      "Lessons follow your stage rather than a fixed route. Beginners build control somewhere quiet and suitable. As you progress, your instructor selects roads for reading lane signs, managing main-road traffic and independent driving before test preparation.",
     enquiryPrompt: "Nearest landmark or street to me: …",
     advice: [
       {
-        title: "One-way streets and getting in lane early",
-        text: "The streets around South Kensington station form a one-way system, so the lane you choose early decides where you end up. Lessons practise reading direction signs and road markings in good time, then committing calmly rather than changing lanes late.",
+        title: "Reading lane signs around the station",
+        text: "Around South Kensington station, read the actual lane signs and road markings for the road you are on. Planning ahead gives you time to choose a suitable lane without a late change, while staying alert to people walking between the station and the museums.",
       },
       {
         title: "Pedestrians near the museums",
@@ -361,11 +361,11 @@ export const areas: AreaPage[] = [
     faqs: [
       {
         q: "Do you teach learners who live in South Kensington?",
-        a: "Yes. Send us your postcode and the times that suit you. We'll confirm instructor availability and agree a convenient meeting point; there is no fixed pickup location.",
+        a: "Yes. Send us your postcode and the times that suit you. We'll confirm instructor availability and agree a convenient meeting point. There is no fixed pickup location.",
       },
       {
         q: "Is South Kensington too busy for a first lesson?",
-        a: "First lessons start somewhere quiet and suitable, not on the busiest roads. One-way streets and main roads such as the Cromwell Road are added gradually as your control and confidence improve.",
+        a: "First lessons start somewhere quiet and suitable, not on the busiest roads. Reading lane signs and driving on main roads such as Cromwell Road are introduced gradually as your control and confidence improve.",
       },
       {
         q: "I've moved to South Kensington from abroad. Can I have lessons to get used to London?",
@@ -395,7 +395,7 @@ export const areas: AreaPage[] = [
       "Clear guidance on bus lanes, signs and planning ahead at larger junctions",
     ],
     routes:
-      "Your instructor chooses roads to match your level. Early lessons build control away from the busiest streets; later lessons bring in station-area traffic, bus lanes, larger junctions and independent driving before test preparation.",
+      "Your instructor chooses roads to match your level. Early lessons build control away from the busiest streets. Later lessons can cover station-area traffic, bus lanes, larger junctions and independent driving before test preparation.",
     enquiryPrompt: "Nearest landmark or street to me: …",
     advice: [
       {
@@ -448,7 +448,7 @@ export const areas: AreaPage[] = [
       "Lessons planned around your level, from first drive to test preparation",
     ],
     routes:
-      "Routes are chosen by your instructor for your stage. Quiet practice comes first; a busy street like Queensway and the wider Bayswater Road are added when you can manage speed, mirrors and steering without rushing.",
+      "Your instructor chooses suitable roads for your stage, not a set route. Quiet practice comes first. As confidence grows, lessons can cover reading signs and spotting pedestrians near Queensway and Bayswater Road beside Kensington Gardens.",
     enquiryPrompt: "Nearest landmark or street to me: …",
     advice: [
       {
@@ -460,8 +460,8 @@ export const areas: AreaPage[] = [
         text: "With several crossings in a short distance, you learn to spot them early, check mirrors, ease off in good time and move away only when the crossing is clear. These are everyday skills examiners look at closely.",
       },
       {
-        title: "Joining the Bayswater Road",
-        text: "At its southern end Queensway meets the Bayswater Road, a wider main road running beside Kensington Gardens. Emerging there is good practice for judging gaps and choosing a lane, and it is saved for when you are ready.",
+        title: "Signs and pedestrians by Kensington Gardens",
+        text: "Queensway has north-flowing traffic. Near Queensway and Bayswater Road beside Kensington Gardens, pay attention to direction signs, road markings and pedestrians moving between the park, shops and stations. Follow the signs for the road you are on rather than assuming a turn is permitted.",
       },
     ],
     faqs: [
@@ -471,7 +471,7 @@ export const areas: AreaPage[] = [
       },
       {
         q: "Is Queensway different from your Bayswater lessons?",
-        a: "They are neighbouring parts of W2 and the same instructors teach both. This page covers what learners around Queensway itself tend to ask about: the busy shopping street, its crossings and the junction with the Bayswater Road.",
+        a: "They are neighbouring parts of W2 and the same instructors teach both. This page covers what learners around Queensway itself tend to ask about: the busy shopping street, its crossings and pedestrian activity near Bayswater Road and Kensington Gardens.",
       },
       {
         q: "I get anxious with lots of pedestrians around. How do you handle that?",
@@ -479,7 +479,7 @@ export const areas: AreaPage[] = [
       },
       {
         q: "Which driving test centre would I use?",
-        a: "Test centres are agreed with your instructor. George usually teaches towards Greenford, Southall and Isleworth.",
+        a: "Discuss a suitable test centre with your instructor. Lesson practice is chosen for your needs and road conditions, not a promised test route or direction.",
       },
     ],
   },
@@ -490,27 +490,27 @@ export const areas: AreaPage[] = [
     nearbyPostcodes: ["W11", "W9"],
     lastModified: "2026-12-25",
     summary:
-      "Lessons for Ladbroke Grove learners: a long bus route with a hill, curved residential crescents and practice with meeting traffic on narrower roads.",
+      "Lessons for Ladbroke Grove learners: buses, curved residential crescents and meeting traffic on narrower roads, with hill-start practice on a suitable slope.",
     metaDescription:
-      "Driving lessons for Ladbroke Grove (W10) learners, near our W11 base. Hill starts, buses and narrow streets taught patiently. Meeting point by arrangement.",
+      "Driving lessons in Ladbroke Grove (W10). Patient tuition for buses and narrow streets, with hill starts on a suitable slope. Meeting point by arrangement.",
     intro:
       "Driving lessons for learners around Ladbroke Grove (W10) with GSM Driving School, based nearby in W11 and teaching West London since 2005. Automatic lessons with George, manual lessons with the GSM team, meeting point agreed when you book.",
     highlights: [
       "Close to our W11 base — the meeting point is still agreed individually when you book",
-      "Hill starts, bus traffic and parked-car streets, taught in a planned order",
+      "Bus traffic and parked-car streets, with hill starts when a suitable slope is available",
       "Patient one-to-one teaching for beginners and returning drivers",
     ],
     routes:
-      "Lessons are planned around what you need next. Control and moving off come first somewhere quiet and suitable; then junctions, meeting traffic on narrower roads, hills and a busier bus route, building towards independent driving.",
+      "Lessons are planned around what you need next, not a set route. Control and moving off come first somewhere quiet and suitable. Later practice can include junctions, meeting traffic and buses. Hill starts depend on your readiness and a suitable slope.",
     enquiryPrompt: "I'm nearer the: Notting Hill end / Westway / Kensal end of Ladbroke Grove.",
     advice: [
       {
         title: "A long road that changes character",
-        text: "Ladbroke Grove runs from Notting Hill northwards under the Westway towards the canal. Along the way it goes from a residential hill to a busier stretch with shops, buses and side-road junctions, so one road offers several different kinds of practice.",
+        text: "Ladbroke Grove runs north from Notting Hill beneath the Westway towards the canal. Shops, buses and side-road junctions call for looking ahead and leaving room for stopping traffic. Your instructor chooses suitable roads according to your progress and conditions.",
       },
       {
         title: "Hill starts",
-        text: "The southern end of Ladbroke Grove climbs towards Notting Hill. It is a natural place to practise moving off uphill without rolling back, in a manual or an automatic, once your basic control is steady.",
+        text: "When your basic control is steady and a suitable slope is available, your instructor can introduce moving off uphill without rolling back. The practice location is chosen for safety and conditions, not promised at a particular point on Ladbroke Grove.",
       },
       {
         title: "Curved crescents and limited views",
@@ -524,11 +524,11 @@ export const areas: AreaPage[] = [
       },
       {
         q: "I'm learning in a manual. Will I practise hill starts?",
-        a: "Yes, when your clutch control is ready for it. Manual lessons are taught by the GSM team and hill starts are introduced as a planned step rather than a surprise.",
+        a: "Yes, when your clutch control is ready and a suitable slope is available. Manual lessons are taught by the GSM team and hill starts are introduced as a planned step rather than a surprise.",
       },
       {
         q: "Do lessons run during Carnival or on market days?",
-        a: "Many local roads are closed over the August bank holiday Carnival, and Portobello Road is busier on market days. Lessons are arranged around those conditions; ask us about specific dates when you book.",
+        a: "Many local roads are closed over the August bank holiday Carnival, and Portobello Road is busier on market days. Lessons are arranged around those conditions. Ask us about specific dates when you enquire.",
       },
       {
         q: "How do I book a lesson?",
@@ -554,7 +554,7 @@ export const areas: AreaPage[] = [
       "Lessons build from quiet-road basics to confident main-road driving",
     ],
     routes:
-      "Your instructor picks roads to suit your stage. Beginners work on control somewhere quiet and suitable; later lessons add emerging onto a main road, bus lanes, pedestrian crossings and longer independent drives.",
+      "Your instructor picks suitable roads for your stage rather than a set route. Beginners work on control somewhere quiet and suitable. Later lessons can cover main-road junctions, bus lanes, pedestrian crossings and independent driving.",
     enquiryPrompt: "Nearest side road or landmark to me: …",
     advice: [
       {
@@ -573,7 +573,7 @@ export const areas: AreaPage[] = [
     faqs: [
       {
         q: "Do you cover the Harrow Road area?",
-        a: "Yes. Tell us your postcode and when you are free; we'll confirm which instructor is available and agree a meeting point. The Harrow Road is long, so the meeting point depends on where you are along it.",
+        a: "Yes. Tell us your postcode and when you are free. We'll confirm which instructor is available and agree a meeting point. The Harrow Road is long, so the meeting point depends on where you are along it.",
       },
       {
         q: "I failed a test for hesitating at junctions. Can you help?",
@@ -604,15 +604,15 @@ export const areas: AreaPage[] = [
     highlights: [
       "Meeting point agreed by arrangement — no fixed pickup point in W3",
       "Residential roads for building control, with a dual carriageway close by for later",
-      "On the A40 side of our area, the direction of Greenford test centre",
+      "Lane signs and safe following distances introduced at your pace",
     ],
     routes:
-      "Lessons are matched to your stage. Early sessions use somewhere quiet and suitable for control and junctions; later sessions add larger signal-controlled junctions and dual-carriageway driving, then test preparation with your instructor.",
+      "Lessons are matched to your stage, not a set route. Early sessions use somewhere quiet and suitable for control and junctions. Later sessions can cover larger signal-controlled junctions and dual-carriageway skills where suitable, then test preparation with your instructor.",
     enquiryPrompt: "Nearest landmark or street to me: …",
     advice: [
       {
         title: "Dual-carriageway driving on the A40",
-        text: "The A40 Western Avenue runs through East Acton. When you are ready, it gives real practice at joining faster traffic, keeping a safe following distance, changing lanes with proper mirror checks and leaving at the right exit.",
+        text: "The A40 Western Avenue runs through East Acton. Where suitable for your level and road conditions, your instructor can use dual-carriageway practice to build safe following distances, mirror checks and lane planning. No particular joining point or exit is promised.",
       },
       {
         title: "Large signal-controlled junctions",
@@ -630,11 +630,11 @@ export const areas: AreaPage[] = [
       },
       {
         q: "Will I drive on the A40 in my lessons?",
-        a: "Only when you are ready. Dual-carriageway driving is introduced after you are confident with junctions and lane discipline on slower roads, and your instructor explains each step beforehand.",
+        a: "Your instructor may include suitable dual-carriageway practice once you are confident with junctions and lane discipline on slower roads. The choice depends on your level and road conditions, not a set route on the A40.",
       },
       {
         q: "Which test centre is used for East Acton learners?",
-        a: "Test centres are agreed with your instructor. George usually teaches towards Greenford, Southall and Isleworth.",
+        a: "Discuss a suitable test centre with your instructor. Lesson practice is chosen for your needs and road conditions, not a promised test route or direction.",
       },
       {
         q: "I passed years ago but avoid faster roads. Can I book a refresher?",

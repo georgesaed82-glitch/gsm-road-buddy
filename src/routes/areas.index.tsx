@@ -29,6 +29,10 @@ export const Route = createFileRoute("/areas/")({
   component: AreasIndex,
 });
 
+function areaPriority(slug: string) {
+  return slug === "kensington" ? 0 : slug === "notting-hill" ? 1 : 2;
+}
+
 function AreasIndex() {
   const listFn = useServerFn(listAreas);
   const { data: dbRows } = useQuery({ queryKey: ["areas-public"], queryFn: () => listFn() });
@@ -58,7 +62,7 @@ function AreasIndex() {
       <section className="py-8 sm:py-12">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
-            {[...list].sort((x, y) => Number(y.slug === "kensington") - Number(x.slug === "kensington")).map((a) => {
+            {[...list].sort((x, y) => areaPriority(x.slug) - areaPriority(y.slug)).map((a) => {
               const name = a.slug === "kensington" ? "High Street Kensington" : a.area;
               return (
                 <Link
@@ -86,7 +90,7 @@ function AreasIndex() {
             </h2>
             <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               If you live close to one of these areas, send us your postcode. Where an instructor
-              is available we agree a convenient meeting point with you; we have no fixed pickup
+              is available we agree a convenient meeting point with you. We have no fixed pickup
               points.
             </p>
             <Link

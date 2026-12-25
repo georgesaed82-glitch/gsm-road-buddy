@@ -60,8 +60,8 @@ const LESSONS = [
 ];
 
 const AREAS: { label: string; postcode: string; slug?: string }[] = [
+  { label: "High Street Kensington", postcode: "W8", slug: "kensington" },
   { label: "Notting Hill", postcode: "W11", slug: "notting-hill" },
-  { label: "Kensington", postcode: "W8", slug: "kensington" },
   { label: "North Kensington", postcode: "W10", slug: "north-kensington" },
   { label: "Shepherd's Bush", postcode: "W12", slug: "shepherds-bush" },
   { label: "Holland Park / Brook Green", postcode: "W14", slug: "holland-park" },
@@ -158,6 +158,9 @@ function VideosPage() {
             </Link>
             <Link to="/services" className="font-medium text-primary underline underline-offset-4 hover:text-accent">
               Practical lessons
+            </Link>
+            <Link to="/areas" className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 hover:text-accent">
+              Browse all lesson areas
             </Link>
           </div>
         </div>
