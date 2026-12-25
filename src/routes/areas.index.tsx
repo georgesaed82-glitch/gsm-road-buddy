@@ -12,14 +12,16 @@ export const Route = createFileRoute("/areas/")({
       {
         name: "description",
         content:
-          "GSM Driving School covers Notting Hill, High Street Kensington, Holland Park, North Kensington, Bayswater and Shepherd's Bush. Find driving lessons in your postcode.",
+          "Driving lessons in High Street Kensington, Notting Hill, Holland Park, South Kensington, Paddington, Queensway, Ladbroke Grove, Harrow Road, East Acton and nearby. Find your area.",
       },
       { property: "og:title", content: "West London Driving Lesson Areas | GSM Driving School" },
       {
         property: "og:description",
         content:
-          "Driving lessons across W2, W8, W10, W11, W12 and W14. Local instructor, manual & automatic.",
+          "Driving lessons across W8, W11, W14, W2, W9, W10, W12, W3 and SW7. Manual and automatic, meeting points by arrangement.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://www.gsmdrivingschool.com/areas" },
     ],
     links: [{ rel: "canonical", href: "https://www.gsmdrivingschool.com/areas" }],
@@ -48,8 +50,8 @@ function AreasIndex() {
             Areas we cover
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
-            DVSA-approved driving lessons across West London. Pick your area for postcode-specific
-            lesson info, routes and FAQs.
+            Driving lessons across West London. Pick your area for local advice, what lessons
+            cover and answers to common questions. Meeting points are agreed by arrangement.
           </p>
         </div>
       </section>
@@ -80,12 +82,12 @@ function AreasIndex() {
 
           <div className="mt-10 rounded-2xl border-2 border-primary/25 bg-secondary/50 p-5 shadow-[0_6px_0_0_var(--color-primary)] sm:p-6">
             <h2 className="font-display text-lg font-semibold text-foreground sm:text-xl">
-              Nearby areas — we can still pick you up
+              Can't see your street?
             </h2>
             <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-              Live just outside our main areas, such as South Kensington? No problem. We pick up
-              students from neighbouring areas too — we simply agree a convenient meeting point
-              between us so your lesson starts on time.
+              If you live close to one of these areas, send us your postcode. Where an instructor
+              is available we agree a convenient meeting point with you; we have no fixed pickup
+              points.
             </p>
             <Link
               to="/contact"

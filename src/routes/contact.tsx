@@ -7,7 +7,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { BookingForm } from "@/components/BookingForm";
 import { trackContactClick } from "@/lib/trackContactClick";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { BUSINESS_ADDRESS } from "@/lib/business";
+import { BUSINESS_ADDRESS, WHATSAPP_REPLY_NOTE } from "@/lib/business";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -17,15 +17,17 @@ export const Route = createFileRoute("/contact")({
       { title: "Contact Us | GSM Driving School" },
       {
         name: "description",
-        content: "Get in touch with GSM Driving School. Call, email, or send us a message.",
+        content: "Contact GSM Driving School in West London. Regular hours Mon–Thu 09:30–18:00, Fri 08:30–18:00, Sat 09:00–16:30, closed Sunday. WhatsApp messages welcome any time.",
       },
       {
         property: "og:title",
         content: "Contact Us | GSM Driving School",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
-        content: "Get in touch with GSM Driving School. Call, email, or send us a message.",
+        content: "Contact GSM Driving School in West London. Regular hours Mon–Thu 09:30–18:00, Fri 08:30–18:00, Sat 09:00–16:30, closed Sunday. WhatsApp messages welcome any time.",
       },
     ],
   }),
@@ -66,7 +68,7 @@ function ContactPage() {
     {
       icon: <Phone className="h-6 w-6" />,
       label: "Telephone",
-      lines: [business.phone, "Messages any time · replies during lesson hours"],
+      lines: [business.phone, "Calls answered during our regular hours"],
       href: telHref,
       onClick: () => trackContactClick("phone", "Contact page – card"),
     },
@@ -90,7 +92,7 @@ function ContactPage() {
     {
       icon: <WhatsAppIcon className="h-6 w-6" />,
       label: "WhatsApp",
-      lines: [business.phone, "Send us a message"],
+      lines: [business.phone, "Message any time · replies during our regular hours"],
       href: waHref,
       external: true,
       onClick: () => trackContactClick("whatsapp", "Contact page – card"),
@@ -167,7 +169,7 @@ function ContactPage() {
             <CardHeader className="pb-4">
               <div className="flex items-center gap-2">
                 <Clock className="h-5 w-5 text-primary" />
-                <CardTitle className="font-display text-xl">Full opening hours</CardTitle>
+                <CardTitle className="font-display text-xl">Regular hours</CardTitle>
               </div>
             </CardHeader>
             <CardContent>
@@ -182,6 +184,10 @@ function ContactPage() {
                   </div>
                 ))}
               </div>
+              <p className="mt-4 text-sm text-muted-foreground" data-testid="hours-note">
+                Times are UK time. {WHATSAPP_REPLY_NOTE} Individual instructors' lesson times vary
+                and are confirmed when you book.
+              </p>
             </CardContent>
           </Card>
 

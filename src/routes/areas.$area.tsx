@@ -4,7 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Phone, Mail, MapPin, Star } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { trackContactClick } from "@/lib/trackContactClick";
-import { areas, getArea, type AreaPage } from "@/data/areas";
+import { areas, areaEnquiryMessage, getArea, type AreaPage } from "@/data/areas";
+import { LESSON_HOURS_TEXT, whatsappLink } from "@/lib/business";
 import { listAreas } from "@/lib/local-content.functions";
 import { getSiteRating, type SiteRatingValue } from "@/lib/cms.functions";
 
@@ -57,7 +58,8 @@ export const Route = createFileRoute("/areas/$area")({
       : `Driving Lessons ${a.area} (${a.postcode}) | GSM Driving School`;
     const description = isKen
       ? `Driving lessons in High Street Kensington (W8) since 2005. Patient driving instructor in Kensington — automatic lessons with George, manual with the GSM team, calm one-to-one tuition and an agreed High Street Kensington meeting point.`
-      : `Driving lessons in ${a.area} (${a.postcode}) with GSM Driving School, established 2005. Patient, structured automatic and manual lessons for beginners and nervous learners, from an agreed meeting point.`;
+      : (a.metaDescription ??
+        `Driving lessons in ${a.area} (${a.postcode}) with GSM Driving School, established 2005. Patient, structured automatic and manual lessons for beginners and nervous learners, from an agreed meeting point.`);
     const url = `https://www.gsmdrivingschool.com/areas/${a.slug}`;
     return {
       meta: [
@@ -82,6 +84,7 @@ export const Route = createFileRoute("/areas/$area")({
             "@id": `${url}#service`,
             name: `Driving lessons in ${a.area} (${a.postcode})`,
             serviceType: "Manual and automatic driving lessons",
+            ...(a.summary ? { description: a.summary } : {}),
             url,
             provider: { "@id": "https://www.gsmdrivingschool.com/#school" },
             areaServed: { "@type": "Place", name: `${a.area}, London ${a.postcode}` },
@@ -119,8 +122,7 @@ export const Route = createFileRoute("/areas/$area")({
     <div className="mx-auto max-w-3xl px-4 py-24 text-center">
       <h1 className="font-display text-3xl">Area not found</h1>
       <p className="mt-2 text-muted-foreground">
-        We cover High Street Kensington, Notting Hill, Holland Park, Shepherd's Bush, Bayswater and
-        North Kensington.
+        We cover High Street Kensington, Notting Hill and neighbouring parts of West London.
       </p>
       <Link to="/areas" className="mt-6 inline-block text-primary underline">
         See all areas
@@ -131,6 +133,7 @@ export const Route = createFileRoute("/areas/$area")({
 
 function AreaPage() {
   const a = Route.useLoaderData() as AreaPage;
+  const enquiryHref = whatsappLink(areaEnquiryMessage(a));
 
   return (
     <div className="flex flex-col">
@@ -149,23 +152,24 @@ function AreaPage() {
               Read our reviews on Google
             </a>
           </div>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button
               asChild
               size="lg"
-              className="rounded-none bg-[#25D366] text-white hover:bg-[#1ebe57]"
+              className="min-h-12 w-full rounded-none bg-[#25D366] text-white hover:bg-[#1ebe57] sm:w-auto"
             >
               <a
-                href="https://wa.me/447961585231"
+                href={enquiryHref}
+                data-testid="area-whatsapp-enquiry"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackContactClick("whatsapp", `Area page – ${a.area}`)} data-track-location="area_hero"
               >
                 <WhatsAppIcon className="mr-2 h-4 w-4" />
-                WhatsApp 07961 585231
+                WhatsApp about {a.area} lessons
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-none">
+            <Button asChild size="lg" variant="outline" className="min-h-12 w-full rounded-none sm:w-auto">
               <a
                 href="tel:+447961585231"
                 onClick={() => trackContactClick("phone", `Area page – ${a.area}`)} data-track-location="area_hero"
@@ -175,6 +179,10 @@ function AreaPage() {
               </a>
             </Button>
           </div>
+          <p className="mt-3 max-w-2xl text-sm text-muted-foreground" data-testid="area-reply-hours">
+            Message us on WhatsApp at any time. We reply during our regular hours: {LESSON_HOURS_TEXT}{" "}
+            (UK time). Meeting points are agreed by arrangement.
+          </p>
         </div>
       </section>
 
@@ -250,6 +258,28 @@ function AreaPage() {
         </div>
       </section>
 
+      {a.advice?.length ? (
+        <section className="py-14">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <h2 className="font-display text-2xl font-semibold">
+              Practical advice for learning to drive in {a.area}
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
+              These are examples of what the area offers, not a fixed route. Your instructor chooses
+              where to drive according to your stage.
+            </p>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {a.advice.map((item) => (
+                <article key={item.title} className="rounded-lg border bg-card p-5 box-3d">
+                  <h3 className="font-display text-lg font-semibold text-primary">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <section className="bg-secondary/30 py-12">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="box-3d rounded-2xl bg-card p-6 sm:p-8">
@@ -268,6 +298,22 @@ function AreaPage() {
             >
               Read how George teaches
             </Link>
+            <p className="mt-2 text-sm text-muted-foreground">
+              You can also{" "}
+              <Link to="/youtube" className="font-medium text-primary underline underline-offset-4">
+                watch our short driving videos
+              </Link>{" "}
+              or{" "}
+              <a
+                href="https://maps.google.com/?cid=12315071950298926858"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                read what learners say on Google
+              </a>
+              .
+            </p>
           </div>
         </div>
       </section>
@@ -294,7 +340,8 @@ function AreaPage() {
             Book your first lesson in {a.area}
           </h2>
           <p className="mt-3 opacity-80">
-            Message us on WhatsApp with your postcode and preferred times.
+            Message us on WhatsApp with your postcode and preferred times. Messages are welcome at
+            any time and we reply during our regular hours.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button
@@ -303,7 +350,7 @@ function AreaPage() {
               className="rounded-none bg-[#25D366] text-white hover:bg-[#1ebe57]"
             >
               <a
-                href="https://wa.me/447961585231"
+                href={enquiryHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackContactClick("whatsapp", `Area page CTA – ${a.area}`)} data-track-location="area_bottom_cta"

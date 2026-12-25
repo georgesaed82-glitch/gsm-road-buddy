@@ -31,26 +31,37 @@ export function yearsTeaching(now = new Date()) {
   return now.getFullYear() - BUSINESS.foundingYear;
 }
 
-/** Lesson hours (enquiries by message are welcome any time). */
+/** Regular business and lesson hours, UK time. Individual instructors' own schedules are separate. */
+export const BUSINESS_TIMEZONE = "Europe/London";
+
 export const LESSON_HOURS = [
-  { days: ["Monday", "Friday"], label: "Mon & Fri", opens: "07:00", closes: "20:00" },
-  { days: ["Tuesday", "Wednesday"], label: "Tue & Wed", opens: "07:00", closes: "21:00" },
-  { days: ["Thursday"], label: "Thu", opens: "07:00", closes: "20:30" },
-  { days: ["Saturday"], label: "Sat", opens: "07:00", closes: "18:00" },
+  { days: ["Monday", "Tuesday", "Wednesday", "Thursday"], label: "Mon–Thu", opens: "09:30", closes: "18:00" },
+  { days: ["Friday"], label: "Fri", opens: "08:30", closes: "18:00" },
+  { days: ["Saturday"], label: "Sat", opens: "09:00", closes: "16:30" },
 ] as const;
 
-export const LESSON_HOURS_TEXT =
-  "Mon & Fri 7am–8pm, Tue & Wed 7am–9pm, Thu 7am–8:30pm, Sat 7am–6pm, Sun closed";
+export const LESSON_HOURS_TEXT = `${LESSON_HOURS.map((h) => `${h.label} ${h.opens}–${h.closes}`).join(", ")}, Sun closed`;
 
 export const OPENING_HOURS_BY_DAY = {
-  mon: "7:00 – 20:00",
-  tue: "7:00 – 21:00",
-  wed: "7:00 – 21:00",
-  thu: "7:00 – 20:30",
-  fri: "7:00 – 20:00",
-  sat: "7:00 – 18:00",
+  mon: "09:30 – 18:00",
+  tue: "09:30 – 18:00",
+  wed: "09:30 – 18:00",
+  thu: "09:30 – 18:00",
+  fri: "08:30 – 18:00",
+  sat: "09:00 – 16:30",
   sun: "Closed",
 } as const;
+
+/** WhatsApp is open for messages at any time; replies are sent during the regular hours. */
+export const WHATSAPP_REPLY_NOTE =
+  "You can send a WhatsApp message at any time. We reply during our regular hours.";
+export const WHATSAPP_REPLY_HOURS_TEXT = `${WHATSAPP_REPLY_NOTE} ${LESSON_HOURS_TEXT} (UK time).`;
+
+/** wa.me link with an optional prefilled message. */
+export function whatsappLink(message?: string) {
+  const base = `https://wa.me/${BUSINESS.phoneIntl}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
 
 /** George's confirmed automatic lesson prices (other instructors: confirmed on enquiry). */
 export const GEORGE_PRICES = [

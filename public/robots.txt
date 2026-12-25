@@ -18,5 +18,22 @@ Disallow: /hazard-perception
 Disallow: /profile
 Disallow: /admin
 Disallow: /theory
+Disallow: /api/
+Disallow: /reset-password
+Disallow: /gsm-plus
+Disallow: /gsm-method
+Disallow: /mock-tests
+Disallow: /questions
+Disallow: /my-attempts
+Disallow: /review$
+Disallow: /signs
+Disallow: /road-signs
+Disallow: /road-markings
+Disallow: /police-signals
+Disallow: /highway-code
+Disallow: /driving-clips
+Disallow: /ai-videos
+Disallow: /vehicle-reference-points
+Disallow: /dev/
 
 Sitemap: https://www.gsmdrivingschool.com/sitemap.xml
