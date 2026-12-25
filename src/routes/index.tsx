@@ -24,7 +24,7 @@ import { listPublicHomeSections, type HomeSectionRow } from "@/lib/home-cms.func
 import { usePageBlocks, usePageBlockStrings } from "@/hooks/usePageBlocks";
 import { listStudentPassPhotosPublic } from "@/lib/student-passes.functions";
 import heroImage from "@/assets/gsm-hero-student.jpeg.asset.json";
-import heroCarImage from "@/assets/gsm-video-car.jpeg.asset.json";
+import heroCarImage from "@/assets/gsm-purple-daylight-hero.webp.asset.json";
 import studentPassImage from "@/assets/gsm-student-pass.jpeg.asset.json";
 import memorable1 from "@/assets/memorable-1.jpg.asset.json";
 import memorable2 from "@/assets/memorable-2.jpg.asset.json";
@@ -272,7 +272,7 @@ function HeroSection({ s }: SectionProps) {
         <div className="overflow-hidden rounded-3xl bg-[color-mix(in_oklab,var(--primary)_8%,var(--background))] shadow-2xl ring-1 ring-border/40 lg:order-1">
           <img
             src={heroCarImage.url}
-            alt="GSM branded learner car with a GSM roof sign, red L plate and GSM display plate"
+            alt="Purple GSM branded learner car with a GSM roof sign, red L plate and GSM display plate"
             className="aspect-[2/1] w-full object-cover sm:aspect-[1170/659] sm:object-contain"
             width={1170}
             height={659}
