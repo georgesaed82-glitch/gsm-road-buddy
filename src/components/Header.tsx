@@ -33,6 +33,7 @@ import { BottomTabBar } from "@/components/BottomTabBar";
 import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
 import brandArt from "@/assets/gsm-youtube-branding.png.asset.json";
+import purpleBrandArt from "@/assets/gsm-homepage-banner-purple.webp.asset.json";
 
 type NavItem = {
   to: string;
@@ -59,7 +60,7 @@ const PRIMARY_NAV: NavItem[] = [
 
 const BLOG_ITEM: NavItem = { to: "/blog", label: "Blog", icon: Newspaper, desc: "News & tips" };
 
-/** The GSM channel artwork, framed to keep emblem, wordmark and car visible. */
+/** The GSM channel artwork, framed to keep emblem, wordmark and car visible. The homepage (wide) shows the purple car. */
 export function BrandBanner({ wide = false }: { wide?: boolean } = {}) {
   return (
     <Link
@@ -72,7 +73,7 @@ export function BrandBanner({ wide = false }: { wide?: boolean } = {}) {
         aria-label="GSM Driving School, West London, Est. 2005 — emblem, wordmark and learner car"
         className={`block aspect-[3.3/1] w-full bg-no-repeat ${wide ? "lg:aspect-auto lg:h-[158px] lg:![background-size:100%_auto] lg:![background-position:50%_51%]" : ""}`}
         style={{
-          backgroundImage: `url(${brandArt.url})`,
+          backgroundImage: `url(${(wide ? purpleBrandArt : brandArt).url})`,
           backgroundSize: "150% auto",
           backgroundPosition: "64% 51%",
         }}

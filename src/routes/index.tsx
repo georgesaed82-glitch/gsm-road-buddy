@@ -955,7 +955,7 @@ const VIDEO_TOPICS = [
 
 function VideoTipsSection() {
   return (
-    <GsmTikTokShowcase platform="instagram">
+    <GsmTikTokShowcase platform="instagram" showTikTokLink>
       <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {VIDEO_TOPICS.map(({ icon: Icon, title, body }) => (
           <div key={title} className="rounded-2xl box-3d-dark bg-primary-foreground/5 p-5">
