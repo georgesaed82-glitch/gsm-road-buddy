@@ -128,8 +128,10 @@ describe("official fetchers", () => {
     expect(init.method).toBe("GET");
     expect(init.redirect).toBe("manual");
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    const denied = createTikTokFetcher({ LOVABLE_API_KEY: "a", TIKTOK_API_KEY: "b" }, (async () => new Response("{}", { status: 403 })) as unknown as typeof fetch);
+    const denied = createTikTokFetcher({ LOVABLE_API_KEY: "a", TIKTOK_API_KEY: "b" }, (async () => new Response("private provider detail", { status: 403 })) as unknown as typeof fetch);
     expect(await denied?.()).toEqual({ ok: false, error: "unauthorised" });
+    expect(log).toHaveBeenCalledWith("TikTok follower check failed [403]");
+    expect(log.mock.calls.flat().some((value) => String(value).includes("private provider detail"))).toBe(false);
     const down = createTikTokFetcher({ LOVABLE_API_KEY: "a", TIKTOK_API_KEY: "b" }, (async () => { throw new Error("offline"); }) as unknown as typeof fetch);
     expect(await down?.()).toEqual({ ok: false, error: "unreachable" });
     log.mockRestore();

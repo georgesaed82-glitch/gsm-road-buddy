@@ -101,11 +101,11 @@ export function GsmTikTokShowcase({ headingLevel = "h2", children, platform = "t
   const Heading = headingLevel;
   // Real GSM Reels replace the Instagram profile preview; TikTok always keeps its profile embed.
   const reels = platform === "instagram" ? usableInstagramReels(GSM_INSTAGRAM_REELS) : [];
-  // The automatic count wins once a check has succeeded; until then the manual snapshot stays.
+  // A validated synced count wins. Otherwise only an explicitly saved manual snapshot may show.
   const counts = useSocialFollowers();
   const synced = platform === "instagram" ? counts?.instagram ?? null : null;
   const instagramFollowers = platform === "instagram"
-    ? synced?.count ?? resolveInstagramFollowers(social.instagram_followers, url)
+    ? synced?.count ?? resolveInstagramFollowers(social.instagram_followers)
     : undefined;
   const tiktokUrl = safeProfileUrl(resolveTiktokUrl(social.tiktok), TIKTOK_PROFILE_URL);
   const tiktokHandle = `@${new URL(tiktokUrl).pathname.split("/").filter(Boolean)[0]?.replace(/^@/, "") ?? ""}`;

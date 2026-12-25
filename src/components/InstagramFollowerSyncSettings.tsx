@@ -54,7 +54,7 @@ export function InstagramFollowerSyncSettings() {
     <section className="mt-2 rounded-xl border border-border bg-muted/40 p-4" aria-labelledby="follower-sync-heading" data-testid="follower-sync">
       <h3 id="follower-sync-heading" className="font-display text-lg">Automatic Instagram follower count</h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        Shows the current follower count for @gsm_driving_school_ on Home and Videos, checked about every {status?.refreshHours ?? 6} hours. Until it is set up, the manual number above is shown.
+        Shows the current follower count for @gsm_driving_school_ on Home and Videos, checked about every {status?.refreshHours ?? 6} hours. An explicitly entered manual number above is shown until the first successful check. Otherwise no number is shown.
       </p>
 
       {status && !status.profileMatches && (
@@ -65,7 +65,7 @@ export function InstagramFollowerSyncSettings() {
         <div className="mt-4 space-y-3">
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2" data-testid="follower-sync-status">
             <div><dt className="text-muted-foreground">Status</dt><dd className="font-semibold">{status.error ? "Last check failed — showing the last good count" : "Working"}</dd></div>
-            <div><dt className="text-muted-foreground">Count shown</dt><dd className="font-semibold">{status.count === null ? "Manual number (no successful check yet)" : `${number.format(status.count)} followers`}</dd></div>
+            <div><dt className="text-muted-foreground">Count shown</dt><dd className="font-semibold">{status.count === null ? "No successful check yet" : `${number.format(status.count)} followers`}</dd></div>
             <div><dt className="text-muted-foreground">Last successful check</dt><dd className="font-semibold">{when(status.syncedAt)}</dd></div>
             <div><dt className="text-muted-foreground">Next check</dt><dd className="font-semibold">{status.nextCheckAt ? `On the first visit after ${when(status.nextCheckAt)}` : "On the next visit"}</dd></div>
             <div><dt className="text-muted-foreground">Feed</dt><dd className="font-semibold">{status.feedHint}</dd></div>

@@ -37,9 +37,9 @@ function memoryStore(initial: FollowerSyncState | null) {
   };
   return { store, get: () => state };
 }
-/** What visitors see: the synced count when valid, else the manual/7,444 fallback. */
+/** What visitors see: the synced count when valid, else only an explicitly saved manual number. */
 const shown = (state: FollowerSyncState | null, manual?: number, profile = INSTAGRAM_PROFILE_URL) =>
-  syncedFollowerCount(state, profile) ?? resolveInstagramFollowers(manual, profile);
+  syncedFollowerCount(state, profile) ?? resolveInstagramFollowers(manual);
 
 describe("Behold feed URL", () => {
   it("accepts only the exact https feeds.behold.so/<id> form", () => {
@@ -62,7 +62,7 @@ describe("Behold feed reply", () => {
   });
   it("rejects another account, a missing or unsafe count and non-feed replies", () => {
     expect(readBeholdFollowers({ username: "someone_else", followersCount: 99999 })).toEqual({ ok: false, error: "wrong_account" });
-    for (const count of [-1, 1.5, "7444", null, undefined, Number.MAX_SAFE_INTEGER + 1])
+    for (const count of [-1, 1.5, "7500", null, undefined, Number.MAX_SAFE_INTEGER + 1])
       expect(readBeholdFollowers({ username: "gsm_driving_school_", followersCount: count })).toEqual({ ok: false, error: "no_count" });
     for (const payload of [null, [], "text", { followersCount: 5 }]) expect(readBeholdFollowers(payload)).toEqual({ ok: false, error: "invalid_response" });
   });
@@ -89,10 +89,11 @@ describe("Behold request", () => {
 });
 
 describe("automatic follower count", () => {
-  it("shows 7,444 or the manual number until the first successful check", () => {
-    expect(shown(null)).toBe(7444);
+  it("shows no implicit default and only an explicit manual number before the first successful check", () => {
+    expect(shown(null)).toBeUndefined();
     expect(shown(null, 7460)).toBe(7460);
-    expect(shown({ ...good(0), count: null, synced_at: null })).toBe(7444);
+    expect(shown({ ...good(0), count: null, synced_at: null })).toBeUndefined();
+    expect(shown({ ...good(0), count: null, synced_at: null }, 7460)).toBe(7460);
   });
 
   it("does not ask the provider again inside six hours", async () => {
@@ -142,7 +143,7 @@ describe("automatic follower count", () => {
     expect(shown(await runFollowerSync(store, wrong, T0 + FOLLOWER_REFRESH_MS))).toBe(7450);
     expect(get()?.last_error).toBe("wrong_account");
     expect(syncedFollowerCount({ ...good(123456), username: "someone_else" }, INSTAGRAM_PROFILE_URL)).toBeNull();
-    // The site now links to a different profile: neither the synced count nor GSM's default applies.
+    // The site now links to a different profile: the old synced count does not apply.
     expect(shown(good(7450), undefined, "https://www.instagram.com/another_profile/")).toBeUndefined();
   });
 

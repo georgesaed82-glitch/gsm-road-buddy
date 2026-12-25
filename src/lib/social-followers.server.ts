@@ -28,13 +28,13 @@ async function readOnlyGet(
   } catch {
     return { ok: false, error: "unreachable" };
   }
-  let text = "";
-  try { text = await response.text(); } catch { /* handled below */ }
   if (response.status !== 200) {
-    // Provider detail stays in the server log; visitors only ever get a number or nothing.
-    console.error(`${name} follower check failed [${response.status}]: ${text.slice(0, 300)}`);
+    // Never log provider response bodies, which may contain private account or credential detail.
+    console.error(`${name} follower check failed [${response.status}]`);
     return { ok: false, error: response.status === 401 || response.status === 403 ? "unauthorised" : "unreachable" };
   }
+  let text = "";
+  try { text = await response.text(); } catch { /* handled below */ }
   if (text.length > MAX_REPLY_BYTES) return { ok: false, error: "invalid_response" };
   try {
     return read(JSON.parse(text));

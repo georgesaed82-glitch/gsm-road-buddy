@@ -114,6 +114,7 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers, followe
               <span className="text-base font-bold text-foreground">{followerFormatter.format(followers)}</span>
               <span className="text-sm text-muted-foreground">followers</span>
               {followersSynced && followersCheckedAt && <span className="text-xs text-muted-foreground" data-testid="instagram-followers-checked">· {freshnessLabel(followersCheckedAt, Date.now())}</span>}
+              {!followersSynced && <span className="text-xs text-muted-foreground" data-testid="instagram-followers-manual">· manual update</span>}
             </p>
           )}
         </div>

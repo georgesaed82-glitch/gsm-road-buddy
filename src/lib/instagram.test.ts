@@ -1,17 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_INSTAGRAM_FOLLOWERS,
-  INSTAGRAM_PROFILE_URL,
-  isValidInstagramFollowers,
-  resolveInstagramFollowers,
-} from "./instagram";
+import { INSTAGRAM_PROFILE_URL, isValidInstagramFollowers, resolveInstagramFollowers } from "./instagram";
 
 describe("Instagram follower snapshot", () => {
-  it("defaults to George's confirmed 18 December 2026 figure for the GSM account", () => {
-    expect(DEFAULT_INSTAGRAM_FOLLOWERS).toBe(7444);
-    expect(resolveInstagramFollowers(undefined, INSTAGRAM_PROFILE_URL)).toBe(7444);
-    expect(resolveInstagramFollowers(null)).toBe(7444);
-    expect(new Intl.NumberFormat("en-GB").format(DEFAULT_INSTAGRAM_FOLLOWERS)).toBe("7,444");
+  it("shows no number without an explicit manual value or a validated sync", () => {
+    expect(resolveInstagramFollowers(undefined)).toBeUndefined();
+    expect(resolveInstagramFollowers(null)).toBeUndefined();
+    expect(INSTAGRAM_PROFILE_URL).toBe("https://www.instagram.com/gsm_driving_school_");
   });
 
   it("uses a saved nonnegative integer, including zero", () => {
@@ -20,14 +14,14 @@ describe("Instagram follower snapshot", () => {
   });
 
   it("rejects negative, fractional and non-number values", () => {
-    for (const value of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "7444", true]) {
+    for (const value of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "7500", true]) {
       expect(isValidInstagramFollowers(value)).toBe(false);
     }
-    expect(isValidInstagramFollowers(7444)).toBe(true);
+    expect(isValidInstagramFollowers(7500)).toBe(true);
   });
 
-  it("does not attribute GSM's default to a different Instagram account", () => {
-    expect(resolveInstagramFollowers(undefined, "https://www.instagram.com/another_profile/")).toBeUndefined();
-    expect(resolveInstagramFollowers(125, "https://www.instagram.com/another_profile/")).toBe(125);
+  it("uses only the saved manual number, regardless of the linked profile", () => {
+    expect(resolveInstagramFollowers(undefined)).toBeUndefined();
+    expect(resolveInstagramFollowers(125)).toBe(125);
   });
 });

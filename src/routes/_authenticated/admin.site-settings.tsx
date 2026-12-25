@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { listAllSiteSettings, upsertSiteSetting } from "@/lib/cms.functions";
-import { DEFAULT_INSTAGRAM_FOLLOWERS, isValidInstagramFollowers } from "@/lib/instagram";
+import { isValidInstagramFollowers } from "@/lib/instagram";
 import { InstagramFollowerSyncSettings } from "@/components/InstagramFollowerSyncSettings";
 export const Route = createFileRoute("/_authenticated/admin/site-settings")({
   head: () => ({ meta: [{ title: "Site settings · Admin" }] }),
@@ -211,13 +211,13 @@ function SiteSettingsPage() {
                   min={0}
                   step={1}
                   inputMode="numeric"
-                  placeholder={String(DEFAULT_INSTAGRAM_FOLLOWERS)}
+                  placeholder="Not set"
                   aria-describedby="instagram-followers-help"
                   value={social.instagram_followers ?? ""}
                   onChange={(e) => setSocial({ ...social, instagram_followers: e.target.value === "" ? undefined : Number(e.target.value) })}
                 />
                 <p id="instagram-followers-help" className="mt-1 text-sm text-muted-foreground">
-                  Optional manual snapshot, used until the automatic count below has succeeded. Leave blank to show 7,444 for the GSM account.
+                  Optional manual snapshot, used until the automatic count below has succeeded. Leave blank to show no follower number.
                 </p>
               </div>
               <div>
