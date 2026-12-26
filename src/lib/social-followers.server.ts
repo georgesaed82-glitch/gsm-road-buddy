@@ -1,4 +1,14 @@
+import type { Json } from "@/integrations/supabase/types";
+import { GSM_VIDEOS, FEATURED_GSM_VIDEO_ID } from "./gsm-videos";
 import { resolveInstagramUrl } from "./instagram";
+import {
+  TIKTOK_VIDEO_SYNC_KEY,
+  parseTikTokVideoState,
+  readTikTokAccount,
+  readTikTokVideoViews,
+  type TikTokVideoOutcome,
+  type TikTokVideoSyncStore,
+} from "./tiktok-stats";
 import { resolveTiktokUrl } from "./tiktok";
 import {
   DIRECT_SYNC_KEYS,
@@ -15,16 +25,25 @@ const MAX_REPLY_BYTES = 100_000;
 const TIKTOK_INFO_URL = "https://connector-gateway.lovable.dev/tiktok/user/info/?fields=open_id,username,follower_count";
 const INSTAGRAM_ME_URL = "https://graph.instagram.com/me?fields=username,followers_count";
 
-async function readOnlyGet(
+const TIKTOK_ACCOUNT_URL = "https://connector-gateway.lovable.dev/tiktok/user/info/?fields=open_id,username,likes_count";
+const TIKTOK_VIDEO_QUERY_URL = "https://connector-gateway.lovable.dev/tiktok/video/query/?fields=id,view_count";
+
+type Failure = { ok: false; error: "unreachable" | "unauthorised" | "invalid_response" };
+
+/** A fixed-address read. `query` sends TikTok's read-only lookup body; nothing is ever written at the provider. */
+async function readOnlyGet<T>(
   name: string,
   url: string,
   headers: Record<string, string>,
-  read: (payload: unknown) => DirectOutcome,
+  read: (payload: unknown) => T,
   fetchImpl: typeof fetch,
-): Promise<DirectOutcome> {
+  query?: unknown,
+): Promise<T | Failure> {
   let response: Response;
   try {
-    response = await fetchImpl(url, { method: "GET", redirect: "manual", headers: { Accept: "application/json", ...headers }, signal: AbortSignal.timeout(8000) });
+    response = await fetchImpl(url, query === undefined
+      ? { method: "GET", redirect: "manual", headers: { Accept: "application/json", ...headers }, signal: AbortSignal.timeout(8000) }
+      : { method: "POST", redirect: "manual", headers: { Accept: "application/json", "Content-Type": "application/json", ...headers }, body: JSON.stringify(query), signal: AbortSignal.timeout(8000) });
   } catch {
     return { ok: false, error: "unreachable" };
   }
@@ -58,29 +77,52 @@ export function createInstagramApiFetcher(env: Record<string, string | undefined
   return () => readOnlyGet("Instagram", INSTAGRAM_ME_URL, { Authorization: `Bearer ${token}` }, readInstagramApiFollowers, fetchImpl);
 }
 
+/**
+ * Official per-post view counts for GSM's own listed posts (video.list scope) plus the account's likes.
+ * Null until the TikTok connection exists. The account is verified before any post figure is read.
+ */
+export function createTikTokVideoFetcher(env: Record<string, string | undefined> = process.env, fetchImpl: typeof fetch = fetch): (() => Promise<TikTokVideoOutcome>) | null {
+  const lovableKey = env["LOVABLE_API_KEY"];
+  const connectionKey = env["TIKTOK_API_KEY"];
+  if (!lovableKey || !connectionKey) return null;
+  const headers = { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connectionKey };
+  const ids = [FEATURED_GSM_VIDEO_ID, ...GSM_VIDEOS.map((v) => v.id)];
+  return async () => {
+    const account = await readOnlyGet("TikTok account", TIKTOK_ACCOUNT_URL, headers, readTikTokAccount, fetchImpl);
+    if (!account.ok) return account;
+    const views = await readOnlyGet("TikTok video", TIKTOK_VIDEO_QUERY_URL, headers, (p) => {
+      const found = readTikTokVideoViews(p, ids);
+      return found ? { ok: true as const, views: found } : { ok: false as const, error: "invalid_response" as const };
+    }, fetchImpl, { filters: { video_ids: ids } });
+    // Without the video permission the likes still stand and no post gets a figure.
+    return { ok: true, likes: account.likes, views: views.ok ? views.views : {} };
+  };
+}
+
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
 
-export function directSyncStore(source: DirectSource): DirectSyncStore {
-  const key = DIRECT_SYNC_KEYS[source];
+/** A private site_settings row holding one cached provider check, claimed optimistically so visits never double up. */
+function privateRowStore<T extends { last_attempt_at: string | null }>(key: string, parse: (value: unknown) => T | null) {
   return {
     async read() {
       const db = await admin();
       const { data, error } = await db.from("site_settings").select("value").eq("key", key).maybeSingle();
       if (error) throw new Error(error.message);
-      return parseDirectState(data?.value);
+      return parse(data?.value);
     },
-    async claim(previous, next) {
+    async claim(previous: T | null, next: T) {
       const db = await admin();
+      const value = { ...next } as unknown as NonNullable<Json>;
       if (!previous) {
-        const { error } = await db.from("site_settings").insert({ key, value: { ...next } });
+        const { error } = await db.from("site_settings").insert({ key, value });
         if (error?.code === "23505") return false;
         if (error) throw new Error(error.message);
         return true;
       }
-      const base = db.from("site_settings").update({ value: { ...next } }).eq("key", key);
+      const base = db.from("site_settings").update({ value }).eq("key", key);
       const guarded = previous.last_attempt_at
         ? base.eq("value->>last_attempt_at", previous.last_attempt_at)
         : base.is("value->>last_attempt_at", null);
@@ -88,13 +130,21 @@ export function directSyncStore(source: DirectSource): DirectSyncStore {
       if (error) throw new Error(error.message);
       return (data ?? []).length === 1;
     },
-    async finish(next) {
+    async finish(next: T) {
       if (!next.last_attempt_at) return;
       const db = await admin();
-      const { error } = await db.from("site_settings").update({ value: { ...next } }).eq("key", key).eq("value->>last_attempt_at", next.last_attempt_at);
+      const { error } = await db.from("site_settings").update({ value: { ...next } as unknown as NonNullable<Json> }).eq("key", key).eq("value->>last_attempt_at", next.last_attempt_at);
       if (error) throw new Error(error.message);
     },
   };
+}
+
+export function directSyncStore(source: DirectSource): DirectSyncStore {
+  return privateRowStore(DIRECT_SYNC_KEYS[source], parseDirectState);
+}
+
+export function tiktokVideoSyncStore(): TikTokVideoSyncStore {
+  return privateRowStore(TIKTOK_VIDEO_SYNC_KEY, parseTikTokVideoState);
 }
 
 /** The Instagram and TikTok profiles the public site currently links to. */

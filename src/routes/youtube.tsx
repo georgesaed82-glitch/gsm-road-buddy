@@ -10,7 +10,7 @@ import {
   Smile,
   Target,
 } from "lucide-react";
-import { GsmTikTokShowcase } from "@/components/GsmTikTokShowcase";
+import { GsmVideoShowcase } from "@/components/GsmVideoShowcase";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -76,9 +76,8 @@ function VideosPage() {
 
   return (
     <div className="bg-background">
-      {/* Profile showcases stay vertically stacked at every width. */}
-      <GsmTikTokShowcase headingLevel="h1" />
-      <GsmTikTokShowcase platform="instagram" />
+      {/* TikTok-first player and gallery; Instagram sits behind the switch at the top. */}
+      <GsmVideoShowcase headingLevel="h1" />
 
       {/* Intro */}
       <section className="border-b border-border">
@@ -130,7 +129,7 @@ function VideosPage() {
           <a href={tiktok} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4 hover:text-accent">
             TikTok
           </a>
-          . Use the profile links above to browse the latest posts.
+          . Use the links above to follow GSM and see the latest posts.
         </p>
       </section>
 

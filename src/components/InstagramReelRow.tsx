@@ -23,6 +23,7 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers, followe
   const [wantPlay, setWantPlay] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
+  const [actuallyPlaying, setActuallyPlaying] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const videos = useRef(new Map<string, HTMLVideoElement>());
@@ -52,15 +53,16 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers, followe
       if (!v) return;
       v.muted = true;
       if (i === active && shouldPlay) {
-        v.play().catch((err: unknown) => {
-          if (!(err instanceof DOMException) || err.name !== "NotAllowedError") return;
-          setWantPlay(false);
-        });
+        // A blocked autoplay must not latch the row as paused: the next tap plays it directly.
+        v.play().catch(() => undefined);
       } else {
         v.pause();
       }
     });
   }, [reels, loaded, active, wantPlay, onScreen, pageVisible]);
+
+  // A newly shown clip has not started yet, whatever the previous one was doing.
+  useEffect(() => { setActuallyPlaying(false); }, [active]);
 
   const goTo = useCallback((index: number) => {
     const ul = list.current;
@@ -87,10 +89,26 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers, followe
     });
   }
 
+  /** Runs inside the tap, so browsers that refuse autoplay still start the clip. */
+  function playNow() {
+    const reel = reels[active];
+    const v = reel ? videos.current.get(reel.id) : undefined;
+    if (!v) return;
+    v.muted = true;
+    v.play().catch(() => undefined);
+  }
+
+  function toggle() {
+    setLoaded(true);
+    if (playing) { setWantPlay(false); return; }
+    setWantPlay(true);
+    playNow();
+  }
+
   function onCard(index: number) {
     if (!loaded) { setLoaded(true); setWantPlay(true); goTo(index); return; }
     if (index !== active) { goTo(index); setWantPlay(true); return; }
-    setWantPlay((p) => !p);
+    toggle();
   }
 
   function onKey(e: KeyboardEvent<HTMLDivElement>) {
@@ -100,7 +118,9 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers, followe
   }
 
   const current = reels[active];
-  const playing = loaded && wantPlay && onScreen && pageVisible;
+  const wanted = loaded && wantPlay && onScreen && pageVisible;
+  // What the visitor sees follows the video itself, so a blocked or stalled clip never shows as playing.
+  const playing = wanted && actuallyPlaying;
 
   return (
     <div ref={root} onKeyDown={onKey} className="mx-auto w-full max-w-[540px] overflow-hidden rounded-3xl border-2 border-accent/50 bg-card text-foreground shadow-xl" data-testid="instagram-reel-row">
@@ -135,6 +155,9 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers, followe
                       src={reel.videoUrl}
                       {...(reel.posterUrl ? { poster: reel.posterUrl } : {})}
                       muted loop={isActive} playsInline preload="none"
+                      onPlaying={() => setActuallyPlaying(true)}
+                      onPause={() => setActuallyPlaying(false)}
+                      onEmptied={() => setActuallyPlaying(false)}
                       className="h-full w-full object-contain"
                       aria-label={reel.title}
                     />
@@ -165,7 +188,7 @@ export function InstagramReelRow({ reels, profileUrl, handle, followers, followe
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="icon" className="hidden h-11 w-11 rounded-full sm:inline-flex" aria-label="Previous Reel" disabled={active === 0} onClick={() => goTo(active - 1)}><ChevronLeft className="h-5 w-5" /></Button>
           <Button type="button" variant="outline" size="icon" className="hidden h-11 w-11 rounded-full sm:inline-flex" aria-label="Next Reel" disabled={active >= reels.length - 1} onClick={() => goTo(active + 1)}><ChevronRight className="h-5 w-5" /></Button>
-          <Button type="button" variant="outline" className="min-h-11 rounded-full" onClick={() => { setLoaded(true); setWantPlay((p) => !p); }}>
+          <Button type="button" variant="outline" className="min-h-11 rounded-full" onClick={toggle}>
             {playing ? <><Pause className="h-4 w-4" /> Pause</> : <><Play className="h-4 w-4" /> Play</>}
           </Button>
         </div>

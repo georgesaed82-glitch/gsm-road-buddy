@@ -11,7 +11,8 @@ import {
   type DirectSource,
   type PublicFollowerCount,
 } from "./social-followers";
-import { createInstagramApiFetcher, createTikTokFetcher, directSyncStore, siteSocialProfileUrls } from "./social-followers.server";
+import { createInstagramApiFetcher, createTikTokFetcher, createTikTokVideoFetcher, directSyncStore, siteSocialProfileUrls, tiktokVideoSyncStore } from "./social-followers.server";
+import { publicTikTokVideoStats, runTikTokVideoSync, type TikTokVideoStats } from "./tiktok-stats";
 
 export type SocialFollowerCounts = { instagram: PublicFollowerCount | null; tiktok: PublicFollowerCount | null };
 
@@ -51,4 +52,18 @@ export const getSocialFollowerCounts = createServerFn({ method: "GET" }).handler
     }),
   ]);
   return { instagram: newestCount(instagramApi, behold), tiktok };
+});
+
+/**
+ * Public and read-only: official TikTok view counts for GSM's listed posts and the account's likes,
+ * with the time they were confirmed. Null (and no provider request) until the TikTok connection exists.
+ */
+export const getTikTokVideoStats = createServerFn({ method: "GET" }).handler(async (): Promise<TikTokVideoStats | null> => {
+  const fetcher = createTikTokVideoFetcher();
+  if (!fetcher) return null;
+  const urls = await quietly("Social profile", siteSocialProfileUrls);
+  if (!urls) return null;
+  const siteUsername = tiktokUsername(urls.tiktok);
+  if (siteUsername !== DIRECT_SYNC_USERNAMES.tiktok) return null;
+  return quietly("TikTok video", async () => publicTikTokVideoStats(await runTikTokVideoSync(tiktokVideoSyncStore(), fetcher, Date.now()), siteUsername));
 });

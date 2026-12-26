@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { Home, Car, BookOpen, GraduationCap, Phone, CirclePlay, Mail, MessageCircle, ChevronRight, Star } from "lucide-react";
@@ -9,10 +10,11 @@ type Tab = {
   to: string;
   label: string;
   icon: typeof Home;
-  match: (p: string) => boolean;
+  /** `hash` is the homepage section in view, e.g. "videos" for /#videos. */
+  match: (p: string, hash: string) => boolean;
 };
 
-const HOME: Tab = { to: "/", label: "Home", icon: Home, match: (p) => p === "/" };
+const HOME: Tab = { to: "/", label: "Home", icon: Home, match: (p, hash) => p === "/" && hash !== "videos" };
 const LESSONS: Tab = { to: "/services", label: "Lessons", icon: Car, match: (p) => p.startsWith("/services") };
 const CONTACT: Tab = { to: "/contact", label: "Contact", icon: Phone, match: (p) => p.startsWith("/contact") };
 
@@ -23,7 +25,7 @@ const WEB_TABS: Tab[] = [
   HOME,
   LESSONS,
   REVIEWS,
-  { to: "/youtube", label: "Videos", icon: CirclePlay, match: (p) => p.startsWith("/youtube") },
+  { to: "/youtube", label: "Videos", icon: CirclePlay, match: (p, hash) => p.startsWith("/youtube") || (p === "/" && hash === "videos") },
   CONTACT,
 ];
 
@@ -38,6 +40,11 @@ const NATIVE_TABS: Tab[] = [
 
 export function BottomTabBar({ placement = "bottom" }: { placement?: "bottom" | "top" }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const routeHash = useRouterState({ select: (s) => s.location.hash });
+  // The server never sees the #section, so it is applied only once the page is running in the browser.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  const hash = mounted ? routeHash : "";
   const isNative = useIsNativeApp();
   const tabs = isNative ? NATIVE_TABS : WEB_TABS;
   const top = placement === "top";
@@ -62,7 +69,7 @@ export function BottomTabBar({ placement = "bottom" }: { placement?: "bottom" | 
       <div data-web-tabs className="mx-auto flex max-w-3xl items-stretch justify-between px-2 pt-1.5 sm:px-4">
         {tabs.map((tab) => {
           const Icon = tab.icon;
-          const active = tab.match(pathname);
+          const active = tab.match(pathname, hash);
           if (tab === CONTACT) return <ContactTab key="contact" active={active} />;
           if (tab === REVIEWS)
             return (
@@ -86,6 +93,8 @@ export function BottomTabBar({ placement = "bottom" }: { placement?: "bottom" | 
             <Link
               key={tab.to}
               to={tab.to}
+              // The router would otherwise mark Home as the current page on /#videos.
+              activeOptions={{ includeHash: true }}
               aria-current={active ? "page" : undefined}
               aria-label={tab.label}
               className={cn(

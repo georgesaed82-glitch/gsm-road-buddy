@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Star, ArrowRight, Phone, Download, GraduationCap, UserRound, MapPin, Trophy, LifeBuoy, Sparkles, CheckCircle2, Clock, CirclePlay, ParkingSquare, TrafficCone, RotateCw, Eye } from "lucide-react";
-import { GsmTikTokShowcase } from "@/components/GsmTikTokShowcase";
+import { GsmVideoShowcase } from "@/components/GsmVideoShowcase";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { TEAM_PRICE_SUMMARY } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -955,7 +955,7 @@ const VIDEO_TOPICS = [
 
 function VideoTipsSection() {
   return (
-    <GsmTikTokShowcase platform="instagram" showTikTokLink>
+    <GsmVideoShowcase variant="home">
       <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {VIDEO_TOPICS.map(({ icon: Icon, title, body }) => (
           <div key={title} className="rounded-2xl box-3d-dark bg-primary-foreground/5 p-5">
@@ -972,7 +972,7 @@ function VideoTipsSection() {
           </Link>
         </Button>
       </div>
-    </GsmTikTokShowcase>
+    </GsmVideoShowcase>
   );
 }
 
