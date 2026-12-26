@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GSM_PREVIEWS, GSM_PREVIEW_IDS, isGsmPreviewId, type GsmPreviewId } from "./gsm-previews";
+import { GSM_PREVIEWS, GSM_PREVIEW_IDS, GSM_HOME_PREVIEWS, GSM_VIDEO_CHOICES, availableGsmVideos, isGsmPreviewId, type GsmPreviewId } from "./gsm-previews";
 import { PLAYS_PER_MINUTE_CAP, createPlayMeter, nextPlayState, parsePlayState, recordPlay, websitePlayKey, type PlayState, type PlayStore } from "./website-plays";
 
 function memoryStore() {
@@ -24,8 +24,8 @@ function play(meter: ReturnType<typeof createPlayMeter>, id: string, from: numbe
 }
 
 describe("free previews", () => {
-  it("shows only 'Normal stop or emergency?', site-hosted", () => {
-    expect(GSM_PREVIEWS.map((p) => p.title)).toEqual(["Normal stop or emergency?"]);
+  it("keeps exactly the two verified site-hosted selections", () => {
+    expect(GSM_PREVIEWS.map((p) => p.title)).toEqual(["Roundabouts · 1st, 2nd & 3rd exit", "Normal stop or emergency?"]);
     expect(GSM_PREVIEWS.map((p) => p.id)).toEqual([...GSM_PREVIEW_IDS]);
     for (const p of GSM_PREVIEWS) {
       expect(p.videoUrl.startsWith("/__l5e/assets-v1/")).toBe(true);
@@ -33,9 +33,22 @@ describe("free previews", () => {
     }
   });
 
+  it("shows only the restored lane-corridor film on Home", () => {
+    expect(GSM_HOME_PREVIEWS.map((clip) => clip.id)).toEqual(["three-exits"]);
+    expect(GSM_HOME_PREVIEWS[0]?.hasSound).toBe(false);
+    expect(GSM_HOME_PREVIEWS[0]?.originalUrl).toBe("https://www.tiktok.com/@gsm.drivingschool/video/7718702863530069270");
+  });
+
+  it("keeps four requested positions but hides unverified slots without substitutes", () => {
+    expect(GSM_VIDEO_CHOICES.map((choice) => choice.key)).toEqual(["lane-corridor", "approaching-on-red", "spot-the-mistake", "normal-or-emergency"]);
+    expect(availableGsmVideos().map((clip) => clip.id)).toEqual(["three-exits", "normal-or-emergency"]);
+    expect(GSM_VIDEO_CHOICES.filter((choice) => choice.clipId === null).map((choice) => choice.title)).toEqual(["Approaching on red", "Spot the mistake"]);
+  });
+
   it("accepts only the listed preview ids", () => {
     expect(isGsmPreviewId("normal-or-emergency")).toBe(true);
-    for (const bad of ["stop-or-go", "three-exits", "second-signal", "would-you-pass", "7718702863530069270", "social", "website_plays_normal-or-emergency", "", 3, null]) expect(isGsmPreviewId(bad)).toBe(false);
+    expect(isGsmPreviewId("three-exits")).toBe(true);
+    for (const bad of ["stop-or-go", "second-signal", "would-you-pass", "7718702863530069270", "social", "website_plays_normal-or-emergency", "", 3, null]) expect(isGsmPreviewId(bad)).toBe(false);
     expect(websitePlayKey("normal-or-emergency")).toBe("website_plays_normal-or-emergency");
   });
 });
@@ -46,6 +59,13 @@ describe("website play meter", () => {
     expect(play(meter, "normal-or-emergency", 0, 2.75)).toBe(0);
     expect(play(meter, "normal-or-emergency", 3, 1)).toBe(1);
     expect(play(meter, "normal-or-emergency", 0, 15)).toBe(0);
+  });
+
+  it("counts the restored corridor once after three visible seconds", () => {
+    const meter = createPlayMeter();
+    expect(play(meter, "three-exits", 0, 2.75)).toBe(0);
+    expect(play(meter, "three-exits", 3, 1)).toBe(1);
+    expect(play(meter, "three-exits", 0, 12)).toBe(0);
   });
 
   it("ignores page loads, clicks, seeks and playback that is not visible", () => {

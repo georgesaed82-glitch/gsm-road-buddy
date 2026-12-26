@@ -79,3 +79,10 @@
 - [x] Compact shared showcase on Home and Videos; portrait preview and TikTok player fit below the sticky header at 320/375/390/430 and desktop.
 - [x] Audited all 30 live sitemap pages for icons, share images and schema logo; fixed the relative homepage share image and the offline page's old icon.
 - [x] Tests, build and layout checks pass with play counting blocked; committed, unpublished.
+
+# Simplified selected video showcase
+
+- [x] Home: one verified red lane-corridor clip, compact inline player.
+- [x] Videos: two-column square tiles and accessible one-at-a-time viewer, no unfilled slots.
+- [x] 150 tests and build pass; checked both routes at 320/390/1280 with all POSTs/social requests blocked, playback/fullscreen/close/Escape/focus/reduced motion; saved without publishing.
+- [ ] Waiting for owner links: Approaching on red and Spot the mistake.

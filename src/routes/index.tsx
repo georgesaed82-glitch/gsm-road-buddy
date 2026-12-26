@@ -946,31 +946,13 @@ function CustomSection({ s }: SectionProps) {
   );
 }
 
-const VIDEO_TOPICS = [
-  { icon: ParkingSquare, title: "Parking", body: "Bay, parallel and pulling up on the left." },
-  { icon: TrafficCone, title: "Junctions & traffic lights", body: "Positioning, timing and safe decisions." },
-  { icon: RotateCw, title: "Roundabouts", body: "Lanes, signals and reading traffic." },
-  { icon: Eye, title: "Observation", body: "Mirrors, blind spots and planning ahead." },
-];
-
 function VideoTipsSection() {
   return (
     <GsmVideoShowcase variant="home">
-      <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-3 lg:grid-cols-4">
-        {VIDEO_TOPICS.map(({ icon: Icon, title, body }) => (
-          <div key={title} className="min-w-0 rounded-2xl box-3d-dark bg-primary-foreground/5 p-3 sm:p-5">
-            <Icon className="h-5 w-5 text-accent sm:h-6 sm:w-6" aria-hidden="true" />
-            <h3 className="mt-2 text-sm font-semibold leading-snug sm:mt-3 sm:text-base">{title}</h3>
-            <p className="mt-1 text-xs leading-snug text-primary-foreground/75 sm:text-sm">{body}</p>
-          </div>
-        ))}
-      </div>
-      <div className="mt-5 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
-        <Button asChild size="lg" variant="outline" className="h-11 rounded-2xl border-primary-foreground/40 bg-transparent px-6 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-          <Link to="/youtube" className="inline-flex items-center gap-2">
-            See all GSM videos <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Button>
+      <div className="mt-3 text-center">
+        <Link to="/youtube" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline underline-offset-4">
+          See all GSM videos <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
     </GsmVideoShowcase>
   );

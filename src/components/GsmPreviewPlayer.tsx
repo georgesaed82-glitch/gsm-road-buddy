@@ -20,7 +20,7 @@ function PlaysLine({ count, className = "" }: { count: number | undefined; class
  * With one clip it is a single centred card: no arrows, counters, slide indicators or thumbnails.
  * `intro` is the heading block; it sits above the picture on phones and beside it on wider screens.
  */
-export function GsmPreviewPlayer({ clips, intro }: { clips: GsmPreview[]; intro?: ReactNode }) {
+export function GsmPreviewPlayer({ clips, intro, centred = false }: { clips: GsmPreview[]; intro?: ReactNode; centred?: boolean }) {
   const [active, setActive] = useState(0);
   const [wantPlay, setWantPlay] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -45,15 +45,27 @@ export function GsmPreviewPlayer({ clips, intro }: { clips: GsmPreview[]; intro?
     // Decided after mount: visitors who prefer reduced motion start with a still poster and the same controls.
     setWantPlay(!reducedMotion());
     const el = stage.current;
-    const io = new IntersectionObserver((entries) => setOnScreen(entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.5)), { threshold: [0, 0.5] });
-    if (el) io.observe(el);
+    const header = document.querySelector("header");
+    let io: IntersectionObserver | null = null;
+    const observe = () => {
+      io?.disconnect();
+      const height = header?.getBoundingClientRect().height ?? 0;
+      io = new IntersectionObserver((entries) => setOnScreen(entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.5)), {
+        threshold: [0, 0.5], rootMargin: `-${Math.ceil(height)}px 0px 0px 0px`,
+      });
+      if (el) io.observe(el);
+    };
+    observe();
+    const headerResize = new ResizeObserver(observe);
+    if (header) headerResize.observe(header);
     const visibility = () => setPageVisible(document.visibilityState === "visible");
     const fullscreen = () => videos.current.forEach((v) => { v.controls = document.fullscreenElement === v; });
     visibility();
     document.addEventListener("visibilitychange", visibility);
     document.addEventListener("fullscreenchange", fullscreen);
     return () => {
-      io.disconnect();
+      io?.disconnect();
+      headerResize.disconnect();
       document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("fullscreenchange", fullscreen);
       cancelAnimationFrame(frame.current);
@@ -264,24 +276,24 @@ export function GsmPreviewPlayer({ clips, intro }: { clips: GsmPreview[]; intro?
 
   if (single) {
     return (
-      <div className="grid gap-y-3 md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-[auto_auto] md:gap-x-12 md:gap-y-5" data-testid="gsm-preview-player">
-        {intro ? <div className="min-w-0 md:col-start-2 md:row-start-1 md:self-end">{intro}</div> : null}
-        <div ref={stage} className="gsm-fit-player min-w-0 scroll-mt-(--gsm-anchor-offset) md:col-start-1 md:row-span-2 md:row-start-1" data-testid="preview-stage">
+      <div className={centred ? "mx-auto grid max-w-sm justify-items-center gap-3 text-center" : "grid gap-y-3 md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-[auto_auto] md:gap-x-12 md:gap-y-5"} data-testid="gsm-preview-player">
+        {intro ? <div className={centred ? "min-w-0" : "min-w-0 md:col-start-2 md:row-start-1 md:self-end"}>{intro}</div> : null}
+        <div ref={stage} className={`gsm-fit-player min-w-0 scroll-mt-(--gsm-anchor-offset) ${centred ? "" : "md:col-start-1 md:row-span-2 md:row-start-1"}`} style={centred ? { width: "clamp(120px, calc((100svh - var(--site-header-h, 12rem) - 8rem) * 9 / 16), 240px)" } : undefined} data-testid="preview-stage">
           {slides}
           {progressBar}
         </div>
-        <div className="mx-auto w-full max-w-[300px] min-w-0 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-none md:self-start" data-testid="preview-controls">
+        <div className={centred ? "mx-auto w-full max-w-[260px] min-w-0" : "mx-auto w-full max-w-[300px] min-w-0 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-none md:self-start"} data-testid="preview-controls">
           {!intro && <p className="font-display text-lg font-bold leading-snug text-primary-foreground" data-testid="preview-title">{current.title}</p>}
           <div className="flex items-center gap-2">
             {playButton}
-            {soundButton}
+            {current.hasSound && soundButton}
             {fullScreenButton}
           </div>
           <p className="mt-2 text-center text-xs text-primary-foreground/70 sm:text-sm md:mt-3 md:text-left">
-            Starts muted
+            {current.hasSound ? "Starts muted" : "Silent clip"}
             <PlaysLine count={plays?.[current.id]} className="before:mx-1.5 before:content-['·']" />
           </p>
-          {noAudioNote}
+          {!centred && noAudioNote}
           <p role="status" className="sr-only">{`${current.title}${playing ? ", playing" : ", paused"}`}</p>
         </div>
       </div>
