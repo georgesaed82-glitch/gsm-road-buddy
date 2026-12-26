@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GSM_VIDEOS, HIDDEN_GSM_VIDEO_IDS } from "./gsm-videos";
 import { createTikTokVideoFetcher } from "./social-followers.server";
 import {
-  TIKTOK_SNAPSHOT, TIKTOK_SUBSCRIBE_URL, asOfLabel, parseTikTokVideoState, publicTikTokVideoStats, rankByViews,
+  TIKTOK_SNAPSHOT, TIKTOK_SUBSCRIBE_URL, asOfLabel, parseTikTokVideoState, publicTikTokVideoStats,
   readTikTokAccount, readTikTokVideoViews, runTikTokVideoSync, tiktokStats,
   type TikTokVideoSyncState, type TikTokVideoSyncStore,
 } from "./tiktok-stats";
@@ -73,16 +73,6 @@ describe("official TikTok post views", () => {
     const payload = { data: { videos: [{ id: ids[0], view_count: 375812 }, { id: "9999999999999999999", view_count: 5 }, { id: ids[1], view_count: -2 }, { id: 7, view_count: 1 }] }, error: { code: "ok" } };
     expect(readTikTokVideoViews(payload, ids)).toEqual({ [SHOWN_ID]: 375812 });
     expect(readTikTokVideoViews({ error: { code: "scope_not_authorized" } }, ids)).toBeNull();
-  });
-
-  it("ranks the most viewed first and leaves posts without a figure in curated order", () => {
-    const all = GSM_VIDEOS;
-    expect(rankByViews(all, null)).toBe(all);
-    expect(rankByViews(all, null)[0]?.id).toBe("7720677467043679510");
-    const ranked = rankByViews(all, { [all[3]!.id]: 900, [all[0]!.id]: 500, [all[5]!.id]: 900, [HIDDEN_ID]: 999999 });
-    expect(ranked.slice(0, 4).map((v) => v.id)).toEqual([all[3]!.id, all[5]!.id, all[0]!.id, all[1]!.id]);
-    expect(ranked).toHaveLength(6);
-    expect(ranked.some((v) => v.id === HIDDEN_ID)).toBe(false);
   });
 
   it("checks at most every ten minutes and keeps the last good figures through a failure", async () => {

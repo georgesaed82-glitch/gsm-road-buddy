@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Star, ArrowRight, Phone, Download, GraduationCap, UserRound, MapPin, Trophy, LifeBuoy, Sparkles, CheckCircle2, Clock, CirclePlay, ParkingSquare, TrafficCone, RotateCw, Eye } from "lucide-react";
 import { SocialProfileCards } from "@/components/SocialProfileCards";
-import { HomeVideoCarousel } from "@/components/HomeVideoCarousel";
+import { HomeVideoGrid } from "@/components/HomeVideoGrid";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { TEAM_PRICE_SUMMARY } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -176,7 +176,7 @@ function Home() {
   const scrollAnchors: SectionAnchor[] = sections
     .flatMap((s) =>
       s.section_type === "hero"
-        ? [{ id: "videos", label: "Driving videos" }, SECTION_META.hero, { id: "local-areas", label: "Areas" }]
+        ? [SECTION_META.hero, { id: "local-areas", label: "Areas" }, { id: "videos", label: "Driving videos" }]
         : [SECTION_META[s.section_type]],
     )
     .filter((a): a is SectionAnchor => !!a);
@@ -206,15 +206,15 @@ function Home() {
           case "hero":
             return (
               <div key={key}>
-                {/* Directly under the header: the two follow cards, then the three-video carousel. */}
-                <div id="videos" className="scroll-mt-(--gsm-anchor-offset)">
-                  <VideoTipsSection />
-                </div>
                 {wrap(<HeroSection s={s} />)}
                 <div id="local-areas" className="scroll-mt-(--gsm-anchor-offset)">
                   <LocalAreasSection />
                 </div>
                 <BuddyNote />
+                {/* Near the bottom, after the car and lesson content: compact follow cards, total counter, three videos. */}
+                <div id="videos" className="scroll-mt-(--gsm-anchor-offset)">
+                  <VideoTipsSection />
+                </div>
               </div>
             );
           case "gsm-plus-explainer":
@@ -951,7 +951,7 @@ function CustomSection({ s }: SectionProps) {
 function VideoTipsSection() {
   return (
     <SocialProfileCards>
-      <HomeVideoCarousel />
+      <HomeVideoGrid />
       <div className="mt-3 text-center">
         <Link to="/youtube" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline underline-offset-4">
           See all GSM videos <ArrowRight className="h-4 w-4" />

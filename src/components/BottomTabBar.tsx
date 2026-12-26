@@ -24,7 +24,14 @@ const REVIEWS: Tab = { to: "/reviews", label: "Reviews", icon: Star, match: (p) 
 const VIDEOS: Tab = { to: "/youtube", label: "Videos", icon: CirclePlay, match: (p, hash) => p.startsWith("/youtube") || (p === "/" && hash === "videos") };
 
 const WEB_TABS: Tab[] = [HOME, LESSONS, REVIEWS, VIDEOS, CONTACT];
-const pill = "btn-3d mx-0.5 flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-1.5 text-[11px] font-extrabold leading-none transition-all duration-200";
+/** One green-and-white style for every tab; the current page gets a lighter green fill and a white bar. */
+const tabStyle = (active: boolean) => cn(
+  "group relative mx-0.5 flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] leading-none transition-colors duration-200 ease-out",
+  active ? "bg-primary font-bold text-primary-foreground" : "font-medium text-primary-foreground/80 hover:bg-primary/40 hover:text-primary-foreground",
+);
+const ActiveBar = ({ active }: { active: boolean }) => (
+  <span aria-hidden className={cn("absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary-foreground transition-transform duration-200 ease-out", active ? "scale-x-100" : "scale-x-0")} />
+);
 
 /** Native app keeps its existing tabs. */
 const NATIVE_TABS: Tab[] = [
@@ -68,23 +75,6 @@ export function BottomTabBar({ placement = "bottom" }: { placement?: "bottom" | 
           const Icon = tab.icon;
           const active = tab.match(pathname, hash);
           if (tab === CONTACT) return <ContactTab key="contact" active={active} />;
-          // Reviews is a green button with a gold star; Videos carries the gold emphasis.
-          if (tab === REVIEWS)
-            return (
-              <Link key="reviews" to="/reviews" aria-current={active ? "page" : undefined} aria-label="Reviews" data-tab="reviews"
-                className={cn(pill, "bg-primary text-primary-foreground hover:bg-primary/90", active ? "border-accent" : "border-primary-foreground/30")}>
-                <Star className="h-5 w-5 fill-accent text-accent" strokeWidth={2.5} />
-                <span className="tracking-tight">Reviews</span>
-              </Link>
-            );
-          if (tab === VIDEOS)
-            return (
-              <Link key="videos" to="/youtube" activeOptions={{ includeHash: true }} aria-current={active ? "page" : undefined} aria-label="Videos" data-tab="videos"
-                className={cn(pill, "text-accent-foreground hover:bg-accent", active ? "border-primary-foreground/70 bg-accent" : "border-accent/70 bg-accent/90")}>
-                <CirclePlay className="h-5 w-5" strokeWidth={2.5} />
-                <span className="tracking-tight">Videos</span>
-              </Link>
-            );
           return (
             <Link
               key={tab.to}
@@ -93,19 +83,11 @@ export function BottomTabBar({ placement = "bottom" }: { placement?: "bottom" | 
               activeOptions={{ includeHash: true }}
               aria-current={active ? "page" : undefined}
               aria-label={tab.label}
-              className={cn(
-                "group relative flex flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium leading-none transition-all duration-200 ease-out",
-                active ? "text-accent" : "text-primary-foreground/80 hover:text-primary-foreground",
-              )}
+              data-tab={tab.label.toLowerCase()}
+              className={tabStyle(active)}
             >
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute inset-x-4 top-0 h-0.5 rounded-full bg-accent transition-transform duration-200 ease-out",
-                  active ? "scale-x-100" : "scale-x-0",
-                )}
-              />
-              <Icon className={cn("h-5 w-5", active && "scale-110")} strokeWidth={active ? 2.5 : 2} />
+              <ActiveBar active={active} />
+              <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
               <span className="tracking-tight">{tab.label}</span>
             </Link>
           );
@@ -122,14 +104,9 @@ function ContactTab({ active }: { active: boolean }) {
   const { business } = useSiteSettings();
   return (
     <Popover>
-      <PopoverTrigger
-        aria-label="Contact"
-        className={cn(
-          "group relative flex flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium leading-none transition-all duration-200 ease-out",
-          active ? "text-accent" : "text-primary-foreground/80 hover:text-primary-foreground",
-        )}
-      >
-        <Phone className={cn("h-5 w-5", active && "scale-110")} strokeWidth={active ? 2.5 : 2} />
+      <PopoverTrigger aria-label="Contact" data-tab="contact" className={tabStyle(active)}>
+        <ActiveBar active={active} />
+        <Phone className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
         <span className="tracking-tight">Contact</span>
       </PopoverTrigger>
       <PopoverContent data-track-location="contact_tab_menu" align="end" className="z-[150] w-64 space-y-2 rounded-2xl border-2 border-primary bg-background p-3">

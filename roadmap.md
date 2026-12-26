@@ -104,4 +104,11 @@
 - [x] Reviews tab green with gold star; Videos tab gold.
 - [x] Videos: strict top six, 2×3 grid of 9:16 inline players.
 - [x] Tests, build, 320/390/desktop checks; commit without publishing.
-- [ ] Owner to supply the link to the traffic lights "Start Here" post (not in the official list).
+
+# Revision: hero first, compact socials + total counter, handpicked six (26 Dec 2026, 22:52)
+
+- [x] One green-and-white nav style for all five tabs.
+- [x] Home: hero on top; compact social cards + "Total followers" counter near the bottom; three previews in a 3-column grid.
+- [x] Videos: six handpicked newest lessons in fixed order, 2×3.
+- [x] Tests, build, 320/390/desktop checks; commit without publishing.
+- [ ] Owner to supply the link to the traffic lights "Start Here" post (not in the official list; used on Home and Videos).

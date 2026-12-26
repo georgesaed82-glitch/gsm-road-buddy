@@ -5,17 +5,17 @@ import { GsmVideoGrid } from "@/components/GsmVideoGrid";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useSocialFollowers, useTikTokVideoStats } from "@/hooks/useSocialFollowers";
 import gsmBadge from "@/assets/gsm-purple-badge.png.asset.json";
-import { GSM_VIDEOS } from "@/lib/gsm-videos";
+import { GSM_VIDEO_SLOTS } from "@/lib/gsm-videos";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
 import { tiktokUsername } from "@/lib/social-followers";
 import { safeProfileUrl } from "@/lib/social-profile";
 import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
-import { TIKTOK_SUBSCRIBE_URL, rankByViews, tiktokStats } from "@/lib/tiktok-stats";
+import { TIKTOK_SUBSCRIBE_URL, tiktokStats } from "@/lib/tiktok-stats";
 
 type Props = { headingLevel?: "h1" | "h2" };
 const linkStyle = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold outline-hidden focus-visible:ring-3 focus-visible:ring-accent";
 
-/** The Videos page: the strict top six TikTok originals as 9:16 tiles, two across and three down, then the Instagram and TikTok links. */
+/** The Videos page: six handpicked newest lessons in a fixed order (never ranked by views) as 9:16 tiles, two across and three down, then the Instagram and TikTok links. */
 export function GsmVideoShowcase({ headingLevel = "h1" }: Props) {
   const [now, setNow] = useState(0);
   const { social } = useSiteSettings();
@@ -50,7 +50,7 @@ export function GsmVideoShowcase({ headingLevel = "h1" }: Props) {
           </dl>
         )}
         <div className="mt-5">
-          <GsmVideoGrid videos={rankByViews(GSM_VIDEOS, videoStats?.views)} views={videoStats?.views ?? null} />
+          <GsmVideoGrid slots={GSM_VIDEO_SLOTS} />
         </div>
         <div className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 gap-2">
           <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-testid="instagram-follow" className={`${linkStyle} bg-primary-foreground text-primary`}><InstagramBrandIcon className="h-4 w-4 shrink-0" /> Instagram</a>

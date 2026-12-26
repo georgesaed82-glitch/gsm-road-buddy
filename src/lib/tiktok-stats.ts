@@ -159,13 +159,4 @@ export function publicTikTokVideoStats(state: TikTokVideoSyncState | null, siteU
   return { likes: state.likes === null ? null : { count: state.likes, checkedAt: state.synced_at }, views: Object.fromEntries(Object.entries(state.views).filter(([id]) => isShownGsmVideoId(id))), checkedAt: state.synced_at };
 }
 
-/** Most-viewed first when real figures exist; posts without a figure keep their curated order after them. */
-export function rankByViews<T extends { id: string }>(videos: T[], views: Record<string, number> | null | undefined): T[] {
-  if (!views) return videos;
-  return videos
-    .map((video, index) => ({ video, index, count: views[video.id] }))
-    .sort((a, b) => (a.count === undefined ? (b.count === undefined ? a.index - b.index : 1) : b.count === undefined ? -1 : b.count - a.count || a.index - b.index))
-    .map((x) => x.video);
-}
-
 export const formatExact = (n: number) => exact.format(n);

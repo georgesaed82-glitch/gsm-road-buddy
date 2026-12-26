@@ -17,14 +17,19 @@ export type SocialCardStat = {
   label: string;
   value: string;
   note: string;
+  /** Followers only: the number behind the value, and whether it is a rounded or owner-reported estimate. */
+  count?: number;
+  approximate?: boolean;
   source: "checked" | "manual" | "snapshot" | "owner-reported" | "owner-entered" | "unavailable";
 };
 
 /** The only accounts a figure may describe. */
 export const SOCIAL_CARD_HANDLES: Record<SocialPlatform, string> = { instagram: INSTAGRAM_SYNC_USERNAME, tiktok: TIKTOK_HANDLE };
 
-/** The owner reported "over 7,000" Instagram followers in December 2026: a lower bound, not an exact or live count. */
-export const INSTAGRAM_OWNER_REPORTED = { value: "7,000+", note: "Owner-reported, Dec 2026" } as const;
+/** The owner reported 10,000 Instagram followers on 26 Dec 2026: a rounded owner figure, not an exact or live count. */
+export const INSTAGRAM_OWNER_REPORTED = { value: "10K", count: 10_000, note: "Owner-reported 26 Dec 2026" } as const;
+/** The rounded TikTok snapshot (13.6K) as a number, used only until a verified count exists. */
+const TIKTOK_SNAPSHOT_FOLLOWERS = 13_600;
 
 /** Where the owner reads the profile-views figure they enter in Admin → Site settings → Social links. */
 export const PROFILE_VIEWS_SOURCE: Record<SocialPlatform, string> = { instagram: "Instagram Insights", tiktok: "TikTok Analytics" };
@@ -41,10 +46,20 @@ export function followersStat(platform: SocialPlatform, input: {
 }): SocialCardStat | null {
   if (input.siteHandle !== SOCIAL_CARD_HANDLES[platform]) return null;
   const base = { key: "followers" as const, label: "Followers" };
-  if (input.checked) return { ...base, value: exact.format(input.checked.count), note: freshnessLabel(input.checked.checkedAt, input.now), source: "checked" };
-  if (platform === "tiktok") return { ...base, value: TIKTOK_SNAPSHOT.followers, note: asOfLabel(TIKTOK_SNAPSHOT.asOf), source: "snapshot" };
-  if (isValidInstagramFollowers(input.manual) && input.manual > 0) return { ...base, value: exact.format(input.manual), note: "Manual update", source: "manual" };
-  return { ...base, value: INSTAGRAM_OWNER_REPORTED.value, note: INSTAGRAM_OWNER_REPORTED.note, source: "owner-reported" };
+  if (input.checked) return { ...base, value: exact.format(input.checked.count), note: freshnessLabel(input.checked.checkedAt, input.now), count: input.checked.count, approximate: false, source: "checked" };
+  if (platform === "tiktok") return { ...base, value: TIKTOK_SNAPSHOT.followers, note: asOfLabel(TIKTOK_SNAPSHOT.asOf), count: TIKTOK_SNAPSHOT_FOLLOWERS, approximate: true, source: "snapshot" };
+  if (isValidInstagramFollowers(input.manual) && input.manual > 0) return { ...base, value: exact.format(input.manual), note: "Manual update", count: input.manual, approximate: false, source: "manual" };
+  return { ...base, value: INSTAGRAM_OWNER_REPORTED.value, note: INSTAGRAM_OWNER_REPORTED.note, count: INSTAGRAM_OWNER_REPORTED.count, approximate: true, source: "owner-reported" };
+}
+
+export type TotalFollowers = { total: number; approximate: boolean; instagram: number; tiktok: number };
+/**
+ * Instagram followers plus TikTok followers: a combined count across the two accounts, not unique people.
+ * Null unless both accounts have a figure; approximate while either figure is a rounded or owner-reported one.
+ */
+export function totalFollowers(instagram: SocialCardStat | null, tiktok: SocialCardStat | null): TotalFollowers | null {
+  if (instagram?.count === undefined || tiktok?.count === undefined) return null;
+  return { total: instagram.count + tiktok.count, approximate: instagram.approximate === true || tiktok.approximate === true, instagram: instagram.count, tiktok: tiktok.count };
 }
 
 export type ProfileViewsSnapshot = { count: number; from: string; to: string };

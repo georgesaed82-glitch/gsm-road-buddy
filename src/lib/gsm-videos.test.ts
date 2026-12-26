@@ -1,21 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { GSM_VIDEOS, HIDDEN_GSM_VIDEO_IDS, getTikTokPlayerUrl, isShownGsmVideoId } from "./gsm-videos";
+import { GSM_VIDEOS, GSM_VIDEO_SLOTS, HIDDEN_GSM_VIDEO_IDS, getTikTokPlayerUrl, isShownGsmVideoId } from "./gsm-videos";
 import { BUSINESS } from "./business";
 
 describe("GSM video gallery", () => {
-  it("shows the strict verified top six once each in descending official view order", () => {
-    expect(GSM_VIDEOS.map((v) => v.id)).toEqual([
-      "7720677467043679510",
-      "7718702863530069270",
-      "7720021898142207254",
-      "7696620494983826710",
-      "7696223743735074070",
-      "7708640405113343254",
+  it("holds the owner's six handpicked places in fixed order, never ranked by views", () => {
+    expect(GSM_VIDEO_SLOTS.map((slot) => [slot.key, slot.kind === "video" ? slot.video.id : null])).toEqual([
+      ["corridor", "7718702863530069270"],
+      ["zebra-crossing", "7723734854558420263"],
+      ["traffic-lights-start-here", null],
+      ["overtaking-start-here", "7723253166040419617"],
+      ["pass-or-fail-cyclist", "7723564809446280470"],
+      ["pass-or-fail-parking", "7723709083823426838"],
     ]);
-    expect(new Set(GSM_VIDEOS.map((video) => video.coverUrl)).size).toBe(6);
+  });
+
+  it("lists each confirmed post once with its own cover and exact post link", () => {
+    expect(GSM_VIDEOS).toHaveLength(5);
+    expect(new Set(GSM_VIDEOS.map((video) => video.id)).size).toBe(5);
+    expect(new Set(GSM_VIDEOS.map((video) => video.coverUrl)).size).toBe(5);
     for (const video of GSM_VIDEOS) {
       expect(video.url).toBe(`https://www.tiktok.com/@gsm.drivingschool/video/${video.id}`);
-      expect(video.label.length).toBeLessThanOrEqual(20);
+      expect(video.label.length).toBeLessThanOrEqual(22);
     }
   });
 

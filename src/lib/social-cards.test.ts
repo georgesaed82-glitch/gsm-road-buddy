@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INSTAGRAM_LIKES_UNAVAILABLE, followersStat, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
+import { INSTAGRAM_LIKES_UNAVAILABLE, followersStat, totalFollowers, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
 
 const NOW = Date.parse("2026-12-26T12:00:00Z");
 
@@ -11,10 +11,10 @@ describe("social card followers", () => {
     const stat = followersStat("tiktok", { siteHandle: "gsm.drivingschool", checked: { count: 13533, checkedAt: "2026-12-26T11:55:00Z" }, now: NOW });
     expect(stat).toMatchObject({ value: "13,533", note: "checked 5 min ago", source: "checked" });
   });
-  it("labels Instagram as an owner-reported 7,000+ lower bound when nothing better exists", () => {
+  it("shows Instagram as 10K, owner-reported 26 Dec 2026, when nothing verified exists", () => {
     const stat = followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, now: NOW });
-    expect(stat).toMatchObject({ value: "7,000+", note: "Owner-reported, Dec 2026", source: "owner-reported" });
-    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 0, now: NOW })?.value).toBe("7,000+");
+    expect(stat).toMatchObject({ value: "10K", note: "Owner-reported 26 Dec 2026", count: 10000, approximate: true, source: "owner-reported" });
+    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 0, now: NOW })?.value).toBe("10K");
   });
   it("uses a saved manual Instagram number, then a verified sync over it", () => {
     expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 7512, now: NOW })).toMatchObject({ value: "7,512", note: "Manual update", source: "manual" });
@@ -56,5 +56,24 @@ describe("Instagram likes", () => {
   it("says Not available instead of inventing a likes total", () => {
     expect(INSTAGRAM_LIKES_UNAVAILABLE).toMatchObject({ key: "likes", label: "Likes", value: "Not available", source: "unavailable" });
     expect(INSTAGRAM_LIKES_UNAVAILABLE.value).not.toMatch(/\d/);
+  });
+});
+
+describe("Total followers", () => {
+  const ig = (checked: { count: number; checkedAt: string } | null) => followersStat("instagram", { siteHandle: "gsm_driving_school_", checked, now: NOW });
+  const tt = (checked: { count: number; checkedAt: string } | null) => followersStat("tiktok", { siteHandle: "gsm.drivingschool", checked, now: NOW });
+  const at = "2026-12-26T11:55:00Z";
+  it("adds the 10K owner estimate to the verified TikTok count and marks the sum approximate", () => {
+    expect(totalFollowers(ig(null), tt({ count: 13742, checkedAt: at }))).toEqual({ total: 23742, approximate: true, instagram: 10000, tiktok: 13742 });
+  });
+  it("is exact only when both counts are verified, and follows decreases", () => {
+    expect(totalFollowers(ig({ count: 10112, checkedAt: at }), tt({ count: 13700, checkedAt: at }))).toEqual({ total: 23812, approximate: false, instagram: 10112, tiktok: 13700 });
+  });
+  it("falls back to the dated snapshots, still approximate", () => {
+    expect(totalFollowers(ig(null), tt(null))).toMatchObject({ total: 23600, approximate: true });
+  });
+  it("shows no total when either account has no figure", () => {
+    expect(totalFollowers(null, tt(null))).toBeNull();
+    expect(totalFollowers(ig(null), null)).toBeNull();
   });
 });
