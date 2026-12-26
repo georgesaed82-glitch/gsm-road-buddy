@@ -118,4 +118,10 @@
 - [x] Videos fixed six; Home only top three among these six; preserve all other layout/settings.
 - [x] 167 tests and build pass; 320/390/1280 layout, selection, sum, player URL/fallback and Stop checks pass; homepage regression passes 320/390/820/1440.
 - [x] Tried all five actual official embeds: TikTok returned errors/app prompts, so playback remains unconfirmed; exact post fallbacks preserved. Save without publishing.
-- [ ] Owner to supply exact Traffic Lights – Start Here public TikTok link.
+- [x] Superseded: owner confirmed Turning Right Minor Road to Major Road as the sixth film.
+
+# Final owner correction (26 Dec 2026, 23:41)
+- [x] Identify the exact sixth original and replace Traffic Lights; preserve fixed six and Home ranking only within them.
+- [x] Instagram 10.1K followers / 30K Reels interactions, owner snapshot; prominent classic icon, dated editable followers and automatic total recalculation.
+- [x] 170 tests and build pass; 320/390/1280 layout, selection, counter arithmetic, root/top, no-overflow and sixth-player fallback/Stop checks pass. Reduced-motion and normal counter checks pass.
+- [x] Tried all six actual official embeds: TikTok returned errors/app prompts, so playback remains unconfirmed; exact links retained. No real iPhone check or signed-in admin save test. Save without publishing.

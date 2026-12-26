@@ -224,10 +224,10 @@ function SiteSettingsPage() {
                   placeholder="Not set"
                   aria-describedby="instagram-followers-help"
                   value={social.instagram_followers ?? ""}
-                  onChange={(e) => setSocial({ ...social, instagram_followers: e.target.value === "" ? undefined : Number(e.target.value) })}
+                  onChange={(e) => setSocial({ ...social, instagram_followers: e.target.value === "" ? undefined : Number(e.target.value), instagram_followers_updated_at: new Date().toISOString() })}
                 />
                 <p id="instagram-followers-help" className="mt-1 text-sm text-muted-foreground">
-                  Optional manual snapshot, used until the automatic count below has succeeded. Leave blank to show no follower number.
+                  Owner-provided snapshot, dated when you change this number. A newer successful automatic check replaces it. Leave blank to use the 10.1K screenshot from 26 Dec 2026.
                 </p>
               </div>
               <div>

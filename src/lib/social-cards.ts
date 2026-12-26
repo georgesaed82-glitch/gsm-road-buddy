@@ -1,7 +1,7 @@
 /**
  * Figures for the two social cards on Home. Pure rules only.
- * Each card shows two cells. TikTok: Followers and Likes. Instagram: Followers and, because Instagram publishes
- * no account-wide likes total, either a verified owner-entered Profile views snapshot or Likes "Not available".
+ * Each card shows two cells. TikTok: Followers and Likes. Instagram: Followers and the owner-provided
+ * Reels interactions snapshot, not likes or subscribers. Profile-view helpers remain for the existing editor.
  * Reach, video views, likes, website traffic and clicks are never shown as profile views,
  * and a missing figure is hidden rather than shown as zero.
  */
@@ -13,7 +13,7 @@ import { TIKTOK_SNAPSHOT, asOfLabel, isDateOnly } from "./tiktok-stats";
 
 export type SocialPlatform = "instagram" | "tiktok";
 export type SocialCardStat = {
-  key: "followers" | "likes" | "profile-views";
+  key: "followers" | "likes" | "profile-views" | "reels-interactions";
   label: string;
   value: string;
   note: string;
@@ -26,8 +26,11 @@ export type SocialCardStat = {
 /** The only accounts a figure may describe. */
 export const SOCIAL_CARD_HANDLES: Record<SocialPlatform, string> = { instagram: INSTAGRAM_SYNC_USERNAME, tiktok: TIKTOK_HANDLE };
 
-/** The owner reported 10,000 Instagram followers on 26 Dec 2026: a rounded owner figure, not an exact or live count. */
-export const INSTAGRAM_OWNER_REPORTED = { value: "10K", count: 10_000, note: "Owner-reported 26 Dec 2026" } as const;
+/** Owner screenshot: rounded followers, not an exact or live count. */
+export const INSTAGRAM_SNAPSHOT_AT = "2026-12-26T22:54:00Z";
+export const INSTAGRAM_OWNER_REPORTED = { value: "10.1K", count: 10_100, note: "Owner-provided screenshot · 26 Dec 2026" } as const;
+/** All interactions filter selected: this is Reels interactions, never likes or subscribers. */
+export const INSTAGRAM_REELS_INTERACTIONS: SocialCardStat = { key: "reels-interactions", label: "Reels interactions", value: "30K", note: "Owner-provided screenshot · 26 Dec 2026", source: "owner-reported" };
 /** The rounded TikTok snapshot (13.6K) as a number, used only until a verified count exists. */
 const TIKTOK_SNAPSHOT_FOLLOWERS = 13_600;
 
@@ -42,13 +45,17 @@ export function followersStat(platform: SocialPlatform, input: {
   checked: PublicFollowerCount | null | undefined;
   /** Instagram only: the number the owner saved by hand. */
   manual?: unknown;
+  manualAt?: string;
   now: number;
 }): SocialCardStat | null {
   if (input.siteHandle !== SOCIAL_CARD_HANDLES[platform]) return null;
   const base = { key: "followers" as const, label: "Followers" };
-  if (input.checked) return { ...base, value: exact.format(input.checked.count), note: freshnessLabel(input.checked.checkedAt, input.now), count: input.checked.count, approximate: false, source: "checked" };
+  const manualValid = platform === "instagram" && isValidInstagramFollowers(input.manual) && input.manual > 0;
+  const manualTime = manualValid && input.manualAt ? Date.parse(input.manualAt) : 0;
+  const newestSnapshot = Math.max(Date.parse(INSTAGRAM_SNAPSHOT_AT), Number.isFinite(manualTime) ? manualTime : 0);
+  if (input.checked && (platform === "tiktok" || Date.parse(input.checked.checkedAt) > newestSnapshot)) return { ...base, value: exact.format(input.checked.count), note: freshnessLabel(input.checked.checkedAt, input.now), count: input.checked.count, approximate: false, source: "checked" };
   if (platform === "tiktok") return { ...base, value: TIKTOK_SNAPSHOT.followers, note: asOfLabel(TIKTOK_SNAPSHOT.asOf), count: TIKTOK_SNAPSHOT_FOLLOWERS, approximate: true, source: "snapshot" };
-  if (isValidInstagramFollowers(input.manual) && input.manual > 0) return { ...base, value: exact.format(input.manual), note: "Manual update", count: input.manual, approximate: false, source: "manual" };
+  if (isValidInstagramFollowers(input.manual) && input.manual > 0 && manualTime >= Date.parse(INSTAGRAM_SNAPSHOT_AT)) return { ...base, value: input.manual === 10100 ? "10.1K" : exact.format(input.manual), note: `Owner-provided snapshot · ${periodLabel(input.manualAt!.slice(0, 10), input.manualAt!.slice(0, 10))}`, count: input.manual, approximate: true, source: "manual" };
   return { ...base, value: INSTAGRAM_OWNER_REPORTED.value, note: INSTAGRAM_OWNER_REPORTED.note, count: INSTAGRAM_OWNER_REPORTED.count, approximate: true, source: "owner-reported" };
 }
 

@@ -10,14 +10,14 @@ describe("GSM video gallery", () => {
       ["two-lanes-yellow-box", "7721497493439040790"],
       ["overtaking-start-here", "7723253166040419617"],
       ["zebra-crossing", "7723734854558420263"],
-      ["traffic-lights-start-here", null],
+      ["turning-right-minor-major", "7721101729579715862"],
     ]);
   });
 
   it("lists each confirmed post once with its own cover and exact post link", () => {
-    expect(GSM_VIDEOS).toHaveLength(5);
-    expect(new Set(GSM_VIDEOS.map((video) => video.id)).size).toBe(5);
-    expect(new Set(GSM_VIDEOS.map((video) => video.coverUrl)).size).toBe(5);
+    expect(GSM_VIDEOS).toHaveLength(6);
+    expect(new Set(GSM_VIDEOS.map((video) => video.id)).size).toBe(6);
+    expect(new Set(GSM_VIDEOS.map((video) => video.coverUrl)).size).toBe(6);
     for (const video of GSM_VIDEOS) {
       expect(video.url).toBe(`https://www.tiktok.com/@gsm.drivingschool/video/${video.id}`);
       expect(video.label.length).toBeLessThanOrEqual(22);

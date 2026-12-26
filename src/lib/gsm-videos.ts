@@ -1,3 +1,4 @@
+import minorMajor from "@/assets/videos/gsm-tiktok-minor-major-road.jpg.asset.json";
 import roundabouts from "@/assets/videos/gsm-tiktok-top-exits-cover.jpg.asset.json";
 import turningRight from "@/assets/videos/gsm-tiktok-turning-right-yellow-box.jpg.asset.json";
 import twoLanes from "@/assets/videos/gsm-tiktok-two-lanes-yellow-box.jpg.asset.json";
@@ -47,29 +48,29 @@ export const TWO_LANES_VIDEO = gsmTikTokVideo("7721497493439040790", "Can you sp
 export const OVERTAKING_START_VIDEO = gsmTikTokVideo("7723253166040419617", "Overtaking & Blind Spots · Start Here", "Overtaking: Start Here", overtakingStart.url);
 export const ZEBRA_START_VIDEO = gsmTikTokVideo("7723734854558420263", "Zebra Crossing · Start Here", "Zebra: Start Here", crossingsStart.url);
 
-/** Owner confirms this release exists, but its exact public post link is still needed. Never substitute another traffic-light film. */
-export const TRAFFIC_LIGHTS_START_SLOT: GsmVideoSlot = { kind: "awaited", key: "traffic-lights-start-here", title: "Traffic Lights · Start Here", series: "Post link needed" };
+export const MINOR_MAJOR_VIDEO = gsmTikTokVideo("7721101729579715862", "Can you spot the mistake? Turning right · Minor road to major road", "Minor to major road", minorMajor.url);
 
-/** Official metadata checked 26 Dec 2026, 23:05 UTC. Used only as a dated ranking fallback, never as live figures. */
+/** Official metadata checked 26 Dec 2026, 23:41 UTC. Used only as a dated ranking fallback, never as live figures. */
 export const GSM_VERIFIED_VIDEO_SNAPSHOT = {
-  checkedAt: "2026-12-26T23:05:06Z",
+  checkedAt: "2026-12-26T23:41:50Z",
   posts: {
-    "7720677467043679510": { views: 392954, postedAt: "2026-12-18" },
-    "7721363804575091971": { views: 11937, postedAt: "2026-12-20" },
-    "7721497493439040790": { views: 3510, postedAt: "2026-12-20" },
-    "7723253166040419617": { views: 354, postedAt: "2026-12-25" },
-    "7723734854558420263": { views: 66, postedAt: "2026-12-26" },
+    "7720677467043679510": { views: 393448, postedAt: "2026-12-18" },
+    "7721363804575091971": { views: 11938, postedAt: "2026-12-20" },
+    "7721497493439040790": { views: 3521, postedAt: "2026-12-20" },
+    "7723253166040419617": { views: 355, postedAt: "2026-12-25" },
+    "7721101729579715862": { views: 3408, postedAt: "2026-12-19" },
+    "7723734854558420263": { views: 77, postedAt: "2026-12-26" },
   } satisfies Record<string, { views: number; postedAt: string }>,
 };
 
-/** Final owner selection (23:04 UTC): fixed screenshot order, never sorted by account popularity. */
+/** Final owner selection (23:41 UTC): fixed screenshot order, never sorted by account popularity. */
 export const GSM_VIDEO_SLOTS: GsmVideoSlot[] = [
   { kind: "video", key: "roundabouts", video: ROUNDABOUTS_VIDEO },
   { kind: "video", key: "turning-right-yellow-box", video: TURNING_RIGHT_VIDEO },
   { kind: "video", key: "two-lanes-yellow-box", video: TWO_LANES_VIDEO },
   { kind: "video", key: "overtaking-start-here", video: OVERTAKING_START_VIDEO },
   { kind: "video", key: "zebra-crossing", video: ZEBRA_START_VIDEO },
-  TRAFFIC_LIGHTS_START_SLOT,
+  { kind: "video", key: "turning-right-minor-major", video: MINOR_MAJOR_VIDEO },
 ];
 
 /** The confirmed TikTok originals shown on the website, each exactly once. */

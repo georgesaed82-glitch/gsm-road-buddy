@@ -6,7 +6,7 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useSocialFollowers, useTikTokVideoStats } from "@/hooks/useSocialFollowers";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
 import { instagramUsername } from "@/lib/instagram-followers";
-import { INSTAGRAM_LIKES_UNAVAILABLE, followersStat, profileViewsStat, totalFollowers, type SocialCardStat, type SocialPlatform } from "@/lib/social-cards";
+import { INSTAGRAM_REELS_INTERACTIONS, followersStat, totalFollowers, type SocialCardStat, type SocialPlatform } from "@/lib/social-cards";
 import { tiktokUsername } from "@/lib/social-followers";
 import { safeProfileUrl } from "@/lib/social-profile";
 import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
@@ -18,8 +18,8 @@ type Card = { platform: SocialPlatform; name: string; handle: string; url: strin
 /**
  * Home's social section, near the bottom of the page: two compact follow cards in each platform's own colours
  * (Instagram gradient first, black TikTok second), each with two stat cells, then the "Total followers"
- * counter and the Subscribe link. TikTok: Followers and Likes. Instagram: Followers and, as Instagram has no
- * likes total, a verified Profile views snapshot or "Not available".
+ * counter and the Subscribe link. TikTok: Followers and Likes. Instagram: Followers and the owner-provided
+ * Reels interactions snapshot, never mislabelled as likes.
  */
 export function SocialProfileCards({ children }: { children?: ReactNode }) {
   const [now, setNow] = useState(0);
@@ -27,13 +27,11 @@ export function SocialProfileCards({ children }: { children?: ReactNode }) {
   const counts = useSocialFollowers();
   const videoStats = useTikTokVideoStats();
   useEffect(() => { setNow(Date.now()); }, [counts, videoStats]);
-  const today = now ? new Date(now).toISOString().slice(0, 10) : null;
-  const saved = social as unknown as Record<string, unknown>;
   const instagramUrl = safeProfileUrl(resolveInstagramUrl(social.instagram), INSTAGRAM_PROFILE_URL);
   const tiktokUrl = safeProfileUrl(resolveTiktokUrl(social.tiktok), TIKTOK_PROFILE_URL);
   const instagramHandle = instagramUsername(instagramUrl);
   const tiktokHandle = tiktokUsername(tiktokUrl);
-  const instagramFollowers = followersStat("instagram", { siteHandle: instagramHandle, checked: counts?.instagram, manual: social.instagram_followers, now });
+  const instagramFollowers = followersStat("instagram", { siteHandle: instagramHandle, checked: counts?.instagram, manual: social.instagram_followers, manualAt: social.instagram_followers_updated_at, now });
   const tiktokFollowers = followersStat("tiktok", { siteHandle: tiktokHandle, checked: counts?.tiktok, now });
   const tiktokLikes = tiktokStats({ siteHandle: tiktokHandle, followers: counts?.tiktok, likes: videoStats?.likes, now }).find((stat) => stat.key === "likes");
   const total = totalFollowers(instagramFollowers, tiktokFollowers);
@@ -41,8 +39,8 @@ export function SocialProfileCards({ children }: { children?: ReactNode }) {
   const cards: Card[] = [
     {
       platform: "instagram", name: "Instagram", handle: instagramHandle ?? "gsm_driving_school_", url: instagramUrl,
-      icon: <Instagram className="h-7 w-7" strokeWidth={2} aria-hidden="true" />,
-      stats: instagramFollowers ? [instagramFollowers, profileViewsStat("instagram", { siteHandle: instagramHandle, saved, today }) ?? INSTAGRAM_LIKES_UNAVAILABLE] : [],
+      icon: <Instagram className="h-8 w-8" strokeWidth={2} aria-hidden="true" />,
+      stats: instagramFollowers ? [instagramFollowers, INSTAGRAM_REELS_INTERACTIONS] : [],
       tone: "gsm-instagram-follow",
     },
     {
@@ -63,7 +61,7 @@ export function SocialProfileCards({ children }: { children?: ReactNode }) {
               <a href={card.url} target="_blank" rel="noopener noreferrer" data-testid={`social-card-${card.platform}`}
                 className={`group block rounded-2xl p-3 shadow-md outline-hidden transition focus-visible:ring-3 focus-visible:ring-accent ${card.tone}`}>
                 <span className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 ring-1 ring-white/30">{card.icon}</span>
+                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ring-1 ring-white/40 ${card.platform === "instagram" ? "gsm-instagram-app-icon shadow-md" : "bg-white/15"}`}>{card.icon}</span>
                   <span className="min-w-0">
                     <span className="block font-display text-lg font-bold leading-tight">Follow us on {card.name}</span>
                     <span className="block truncate text-xs opacity-90">@{card.handle}</span>

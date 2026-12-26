@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INSTAGRAM_LIKES_UNAVAILABLE, followersStat, totalFollowers, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
+import { INSTAGRAM_LIKES_UNAVAILABLE, INSTAGRAM_REELS_INTERACTIONS, followersStat, totalFollowers, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
 
 const NOW = Date.parse("2026-12-26T12:00:00Z");
 
@@ -11,14 +11,18 @@ describe("social card followers", () => {
     const stat = followersStat("tiktok", { siteHandle: "gsm.drivingschool", checked: { count: 13533, checkedAt: "2026-12-26T11:55:00Z" }, now: NOW });
     expect(stat).toMatchObject({ value: "13,533", note: "checked 5 min ago", source: "checked" });
   });
-  it("shows Instagram as 10K, owner-reported 26 Dec 2026, when nothing verified exists", () => {
+  it("shows Instagram as 10.1K, owner-provided screenshot 26 Dec 2026, when nothing verified exists", () => {
     const stat = followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, now: NOW });
-    expect(stat).toMatchObject({ value: "10K", note: "Owner-reported 26 Dec 2026", count: 10000, approximate: true, source: "owner-reported" });
-    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 0, now: NOW })?.value).toBe("10K");
+    expect(stat).toMatchObject({ value: "10.1K", note: "Owner-provided screenshot · 26 Dec 2026", count: 10100, approximate: true, source: "owner-reported" });
+    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 0, now: NOW })?.value).toBe("10.1K");
   });
-  it("uses a saved manual Instagram number, then a verified sync over it", () => {
-    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 7512, now: NOW })).toMatchObject({ value: "7,512", note: "Manual update", source: "manual" });
-    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: { count: 7498, checkedAt: "2026-12-26T09:00:00Z" }, manual: 7512, now: NOW })).toMatchObject({ value: "7,498", source: "checked" });
+  it("uses a newer dated manual snapshot, then a fresher verified sync", () => {
+    const manualAt = "2026-12-26T23:00:00Z";
+    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 10200, manualAt, now: NOW })).toMatchObject({ value: "10,200", source: "manual", approximate: true });
+    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: { count: 10198, checkedAt: "2026-12-26T23:01:00Z" }, manual: 10200, manualAt, now: NOW })).toMatchObject({ value: "10,198", source: "checked" });
+  });
+  it("does not let an old sync or undated saved value override the newer owner screenshot", () => {
+    expect(followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: { count: 7498, checkedAt: "2026-12-26T09:00:00Z" }, manual: 7512, now: NOW })).toMatchObject({ value: "10.1K", source: "owner-reported" });
   });
   it("shows no figure for any other account", () => {
     expect(followersStat("instagram", { siteHandle: "someone_else", checked: { count: 9, checkedAt: "2026-12-26T09:00:00Z" }, now: NOW })).toBeNull();
@@ -62,18 +66,29 @@ describe("Instagram likes", () => {
 describe("Total followers", () => {
   const ig = (checked: { count: number; checkedAt: string } | null) => followersStat("instagram", { siteHandle: "gsm_driving_school_", checked, now: NOW });
   const tt = (checked: { count: number; checkedAt: string } | null) => followersStat("tiktok", { siteHandle: "gsm.drivingschool", checked, now: NOW });
-  const at = "2026-12-26T11:55:00Z";
-  it("adds the 10K owner estimate to the verified TikTok count and marks the sum approximate", () => {
-    expect(totalFollowers(ig(null), tt({ count: 13742, checkedAt: at }))).toEqual({ total: 23742, approximate: true, instagram: 10000, tiktok: 13742 });
+  const at = "2026-12-26T23:01:00Z";
+  it("adds the 10.1K owner estimate to the verified TikTok count and marks the sum approximate", () => {
+    expect(totalFollowers(ig(null), tt({ count: 13742, checkedAt: at }))).toEqual({ total: 23842, approximate: true, instagram: 10100, tiktok: 13742 });
   });
   it("is exact only when both counts are verified, and follows decreases", () => {
     expect(totalFollowers(ig({ count: 10112, checkedAt: at }), tt({ count: 13700, checkedAt: at }))).toEqual({ total: 23812, approximate: false, instagram: 10112, tiktok: 13700 });
   });
   it("falls back to the dated snapshots, still approximate", () => {
-    expect(totalFollowers(ig(null), tt(null))).toMatchObject({ total: 23600, approximate: true });
+    expect(totalFollowers(ig(null), tt(null))).toMatchObject({ total: 23700, approximate: true });
   });
   it("shows no total when either account has no figure", () => {
     expect(totalFollowers(null, tt(null))).toBeNull();
     expect(totalFollowers(ig(null), null)).toBeNull();
+  });
+});
+
+describe("Instagram screenshot interaction metric", () => {
+  it("shows the All-filter screenshot as 30K Reels interactions, not likes or subscribers", () => {
+    expect(INSTAGRAM_REELS_INTERACTIONS).toEqual({ key: "reels-interactions", label: "Reels interactions", value: "30K", note: "Owner-provided screenshot · 26 Dec 2026", source: "owner-reported" });
+  });
+  it("recomputes the combined total when a newer manual Instagram snapshot changes", () => {
+    const instagram = followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 10200, manualAt: "2026-12-26T23:30:00Z", now: NOW });
+    const tiktok = followersStat("tiktok", { siteHandle: "gsm.drivingschool", checked: { count: 13750, checkedAt: "2026-12-26T23:41:50Z" }, now: NOW });
+    expect(totalFollowers(instagram, tiktok)).toEqual({ total: 23950, approximate: true, instagram: 10200, tiktok: 13750 });
   });
 });

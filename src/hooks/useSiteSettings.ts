@@ -20,7 +20,7 @@ export type BusinessInfo = {
 };
 /** Owner-entered profile views for one reporting period, read from the platform's own analytics. */
 type ProfileViewFields<P extends string> = { [K in `${P}_profile_views`]?: number } & { [K in `${P}_profile_views_from` | `${P}_profile_views_to`]?: string };
-export type SocialLinks = { facebook: string; instagram: string; tiktok: string; youtube: string; instagram_followers?: number } & ProfileViewFields<"instagram"> & ProfileViewFields<"tiktok">;
+export type SocialLinks = { facebook: string; instagram: string; tiktok: string; youtube: string; instagram_followers?: number; instagram_followers_updated_at?: string } & ProfileViewFields<"instagram"> & ProfileViewFields<"tiktok">;
 export type OpeningHours = Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", string>;
 
 const DEFAULT_BUSINESS: BusinessInfo = {
@@ -60,6 +60,8 @@ export function useSiteSettings() {
     queryKey: ["site-settings"],
     queryFn: () => fn(),
     staleTime: 5 * 60_000,
+    refetchInterval: 5 * 60_000,
+    refetchIntervalInBackground: false,
   });
   return useMemo(() => {
     const map = new Map((q.data ?? []).map((r) => [r.key, r.value] as const));

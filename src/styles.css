@@ -389,6 +389,10 @@ html[dir="rtl"] video {
   color: #fff;
 }
 .gsm-instagram-follow:hover { filter: brightness(1.08); }
+.gsm-instagram-app-icon {
+  background: radial-gradient(circle at 25% 110%, #fccc63 0%, #fbad50 22%, #e1306c 48%, #c13584 65%, #833ab4 85%);
+  color: #fff;
+}
 
 /* Instagram Reel row: swipe only, no visible scrollbar; smooth unless the visitor prefers less motion. */
 /* Anchored sections and players land just below the real sticky website header. */
