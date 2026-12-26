@@ -5,12 +5,12 @@ import { BUSINESS } from "./business";
 describe("GSM video gallery", () => {
   it("holds the owner's six handpicked places in fixed order, never ranked by views", () => {
     expect(GSM_VIDEO_SLOTS.map((slot) => [slot.key, slot.kind === "video" ? slot.video.id : null])).toEqual([
-      ["corridor", "7718702863530069270"],
+      ["roundabouts", "7720677467043679510"],
+      ["turning-right-yellow-box", "7721363804575091971"],
+      ["two-lanes-yellow-box", "7721497493439040790"],
+      ["overtaking-start-here", "7723253166040419617"],
       ["zebra-crossing", "7723734854558420263"],
       ["traffic-lights-start-here", null],
-      ["overtaking-start-here", "7723253166040419617"],
-      ["pass-or-fail-cyclist", "7723564809446280470"],
-      ["pass-or-fail-parking", "7723709083823426838"],
     ]);
   });
 

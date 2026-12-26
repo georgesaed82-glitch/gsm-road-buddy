@@ -90,7 +90,7 @@ export function AwaitedTile({ title, series, compact = false }: { title: string;
         <div>
           <Clock className={`mx-auto text-accent ${compact ? "h-5 w-5" : "h-7 w-7"}`} aria-hidden="true" />
           <p className={`mt-1.5 font-semibold uppercase tracking-wide text-accent ${compact ? "text-[9px]" : "text-[11px]"}`}>{series}</p>
-          <p className={`mt-1 text-primary-foreground/75 ${compact ? "text-[11px]" : "text-xs"}`}>Coming soon</p>
+          <p className={`mt-1 text-primary-foreground/75 ${compact ? "text-[11px]" : "text-xs"}`}>Awaiting exact post link</p>
         </div>
       </div>
       <p className={`mt-1.5 font-semibold leading-tight ${compact ? "text-[11px]" : "text-xs sm:text-sm"}`}>{title}</p>

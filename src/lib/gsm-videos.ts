@@ -1,8 +1,8 @@
-import corridor from "@/assets/videos/gsm-tiktok-corridor-cover.jpg.asset.json";
+import roundabouts from "@/assets/videos/gsm-tiktok-top-exits-cover.jpg.asset.json";
+import turningRight from "@/assets/videos/gsm-tiktok-turning-right-yellow-box.jpg.asset.json";
+import twoLanes from "@/assets/videos/gsm-tiktok-two-lanes-yellow-box.jpg.asset.json";
 import crossingsStart from "@/assets/videos/gsm-tiktok-crossings-start-here-cover.jpg.asset.json";
 import overtakingStart from "@/assets/videos/gsm-tiktok-overtaking-start-here-cover.jpg.asset.json";
-import seenCyclist from "@/assets/videos/gsm-tiktok-seen-the-cyclist-cover.jpg.asset.json";
-import parkHere from "@/assets/videos/gsm-tiktok-would-you-park-here-cover.jpg.asset.json";
 
 export type GsmVideo = {
   id: string;
@@ -40,31 +40,36 @@ export type GsmVideoSlot =
   | { kind: "video"; key: string; video: GsmVideo }
   | { kind: "awaited"; key: string; title: string; series: string };
 
-/** The red lane-corridor film: Roundabouts made simple, 1st, 2nd & 3rd exit (posted 13 Dec 2026). */
-export const CORRIDOR_VIDEO = gsmTikTokVideo("7718702863530069270", "Roundabouts: 1st, 2nd & 3rd exit lane corridors", "Roundabout exits", corridor.url);
-/** GSM Premier Plus free introduction, Overtaking & Blind Spots | Start Here (posted 25 Dec 2026). */
+/** Owner's screenshot-matched pinned original, posted 18 Dec 2026; not the older hosted corridor clip. */
+export const ROUNDABOUTS_VIDEO = gsmTikTokVideo("7720677467043679510", "Roundabouts · 1st, 2nd & 3rd exit", "Roundabout exits", roundabouts.url);
+export const TURNING_RIGHT_VIDEO = gsmTikTokVideo("7721363804575091971", "Can you spot the mistake? Turning right · Yellow box junction", "Turning right", turningRight.url);
+export const TWO_LANES_VIDEO = gsmTikTokVideo("7721497493439040790", "Can you spot the mistake? Two lanes · Yellow box junction", "Two lanes", twoLanes.url);
 export const OVERTAKING_START_VIDEO = gsmTikTokVideo("7723253166040419617", "Overtaking & Blind Spots · Start Here", "Overtaking: Start Here", overtakingStart.url);
-/**
- * The latest free "Start Here" introduction for traffic lights. It was not among the 141 posts the official
- * account list returned on 26 Dec 2026, so the place stays named and empty. Once the owner supplies the post,
- * replace this with { kind: "video", key: "traffic-lights-start-here", video: gsmTikTokVideo(<confirmed id>, …) }.
- */
-export const TRAFFIC_LIGHTS_START_SLOT: GsmVideoSlot = { kind: "awaited", key: "traffic-lights-start-here", title: "Traffic lights · Start Here", series: "Free introduction" };
+export const ZEBRA_START_VIDEO = gsmTikTokVideo("7723734854558420263", "Zebra Crossing · Start Here", "Zebra: Start Here", crossingsStart.url);
 
-/**
- * The Videos page: six handpicked newest lessons in the owner's fixed order (26 Dec 2026). Never ranked by
- * views or popularity. Every post id, date and cover was confirmed in the official TikTok account list;
- * add or swap a post only with an id confirmed the same way, never from a guess.
- */
+/** Owner confirms this release exists, but its exact public post link is still needed. Never substitute another traffic-light film. */
+export const TRAFFIC_LIGHTS_START_SLOT: GsmVideoSlot = { kind: "awaited", key: "traffic-lights-start-here", title: "Traffic Lights · Start Here", series: "Post link needed" };
+
+/** Official metadata checked 26 Dec 2026, 23:05 UTC. Used only as a dated ranking fallback, never as live figures. */
+export const GSM_VERIFIED_VIDEO_SNAPSHOT = {
+  checkedAt: "2026-12-26T23:05:06Z",
+  posts: {
+    "7720677467043679510": { views: 392954, postedAt: "2026-12-18" },
+    "7721363804575091971": { views: 11937, postedAt: "2026-12-20" },
+    "7721497493439040790": { views: 3510, postedAt: "2026-12-20" },
+    "7723253166040419617": { views: 354, postedAt: "2026-12-25" },
+    "7723734854558420263": { views: 66, postedAt: "2026-12-26" },
+  } satisfies Record<string, { views: number; postedAt: string }>,
+};
+
+/** Final owner selection (23:04 UTC): fixed screenshot order, never sorted by account popularity. */
 export const GSM_VIDEO_SLOTS: GsmVideoSlot[] = [
-  { kind: "video", key: "corridor", video: CORRIDOR_VIDEO },
-  // Free introduction to Pedestrian Crossings; its "Start Here" cover shows the zebra crossing (posted 26 Dec 2026).
-  { kind: "video", key: "zebra-crossing", video: gsmTikTokVideo("7723734854558420263", "Zebra crossing · Pedestrian Crossings: Start Here", "Zebra crossing", crossingsStart.url) },
-  TRAFFIC_LIGHTS_START_SLOT,
+  { kind: "video", key: "roundabouts", video: ROUNDABOUTS_VIDEO },
+  { kind: "video", key: "turning-right-yellow-box", video: TURNING_RIGHT_VIDEO },
+  { kind: "video", key: "two-lanes-yellow-box", video: TWO_LANES_VIDEO },
   { kind: "video", key: "overtaking-start-here", video: OVERTAKING_START_VIDEO },
-  // Posted 26 Dec 2026 without a caption; titles are the lettering on each post's own cover.
-  { kind: "video", key: "pass-or-fail-cyclist", video: gsmTikTokVideo("7723564809446280470", "Pass or fail? Seen the cyclist?", "Seen the cyclist?", seenCyclist.url) },
-  { kind: "video", key: "pass-or-fail-parking", video: gsmTikTokVideo("7723709083823426838", "Pass or fail? Would you park here?", "Would you park here?", parkHere.url) },
+  { kind: "video", key: "zebra-crossing", video: ZEBRA_START_VIDEO },
+  TRAFFIC_LIGHTS_START_SLOT,
 ];
 
 /** The confirmed TikTok originals shown on the website, each exactly once. */

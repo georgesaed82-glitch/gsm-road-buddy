@@ -1,80 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Volume2 } from "lucide-react";
 import { AwaitedTile, PlayerActions, TikTokFrame, VideoPoster, useEscapeToStop } from "@/components/GsmVideoGrid";
-import { useWebsitePlays } from "@/hooks/useWebsitePlays";
-import type { GsmPreview } from "@/lib/gsm-previews";
-import type { GsmVideo } from "@/lib/gsm-videos";
-import { HOME_VIDEO_SLOTS } from "@/lib/home-videos";
-import { createPlayMeter, readSessionPlays, writeSessionPlays } from "@/lib/website-plays";
-
-const browserSession = () => { try { return window.sessionStorage; } catch { return null; } };
-
-/**
- * The site-hosted clip: plays muted and inline when it scrolls into view, pauses when it leaves, and falls
- * back to a play button where the browser refuses autoplay or the visitor prefers reduced motion.
- * The file has no sound, so "Full film, sound on" opens the full TikTok original under the row.
- */
-function HostedTile({ preview, held, onFullFilm, fullFilmRef }: { preview: GsmPreview; held: boolean; onFullFilm: () => void; fullFilmRef: (node: HTMLButtonElement | null) => void }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-  const meter = useRef<ReturnType<typeof createPlayMeter> | null>(null);
-  const [inView, setInView] = useState(false);
-  const [pageVisible, setPageVisible] = useState(true);
-  const [wanted, setWanted] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const { plays, count } = useWebsitePlays(inView);
-  const eligible = inView && pageVisible && !held;
-
-  useEffect(() => {
-    setWanted(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    meter.current = createPlayMeter(readSessionPlays(browserSession()));
-    const node = box.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(!!entry && entry.isIntersecting), { threshold: 0.6 });
-    observer.observe(node);
-    const onVisibility = () => setPageVisible(document.visibilityState === "visible");
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", onVisibility); };
-  }, []);
-
-  useEffect(() => {
-    const node = video.current;
-    if (!node) return;
-    if (eligible && wanted) node.play().catch(() => { /* autoplay refused: the play button stays */ });
-    else node.pause();
-  }, [eligible, wanted]);
-
-  const total = plays?.[preview.id] ?? 0;
-  return (
-    <div className="min-w-0" data-testid="home-hosted-video">
-      <div ref={box} className="relative aspect-[9/16] overflow-hidden rounded-xl border border-accent/50 bg-black">
-        <video ref={video} src={preview.videoUrl} poster={preview.posterUrl} muted playsInline loop preload="metadata" width={360} height={640}
-          className="h-full w-full object-contain"
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-          onTimeUpdate={(event) => {
-            if (!meter.current?.add(preview.id, event.currentTarget.currentTime, eligible)) return;
-            writeSessionPlays(browserSession(), meter.current.counted());
-            count(preview.id);
-          }} />
-        <button type="button" aria-label={`${playing ? "Pause" : "Play"}: ${preview.title}`} data-testid="home-hosted-toggle"
-          onClick={() => setWanted(!playing)}
-          className="group absolute inset-0 grid place-items-center outline-hidden focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-accent">
-          {playing ? (
-            <span className="absolute bottom-1 right-1 grid h-8 w-8 place-items-center rounded-full bg-primary/85 text-accent ring-1 ring-accent"><Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" /></span>
-          ) : (
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/90 text-accent ring-2 ring-accent"><Play className="h-4 w-4 translate-x-px fill-current" aria-hidden="true" /></span>
-          )}
-        </button>
-      </div>
-      <p className="mt-1.5 text-[11px] font-semibold leading-tight sm:text-sm">{preview.title}</p>
-      {total > 0 && <p className="text-[10px] leading-tight text-primary-foreground/65 sm:text-[11px]">{new Intl.NumberFormat("en-GB").format(total)} plays on this site</p>}
-      <button type="button" ref={fullFilmRef} onClick={onFullFilm} data-testid="home-full-film" aria-label={`Play the full film with sound: ${preview.title}`}
-        className="inline-flex min-h-11 items-center gap-1 text-left text-[11px] font-semibold leading-tight text-accent underline underline-offset-4 outline-hidden focus-visible:ring-3 focus-visible:ring-accent sm:text-xs">
-        <Volume2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Full film, sound on
-      </button>
-    </div>
-  );
-}
+import { useTikTokVideoStats } from "@/hooks/useSocialFollowers";
+import { GSM_VERIFIED_VIDEO_SNAPSHOT, type GsmVideo } from "@/lib/gsm-videos";
+import { selectHomeVideoSlots } from "@/lib/home-videos";
 
 /**
  * Home's three videos, all visible at once in one compact three-column row (no sideways scrolling).
@@ -82,6 +10,8 @@ function HostedTile({ preview, held, onFullFilm, fullFilmRef }: { preview: GsmPr
  * only one thing plays at a time, and the player closes when it scrolls out of view.
  */
 export function HomeVideoGrid() {
+  const stats = useTikTokVideoStats();
+  const slots = selectHomeVideoSlots(stats && Date.parse(stats.checkedAt) >= Date.parse(GSM_VERIFIED_VIDEO_SNAPSHOT.checkedAt) ? stats.views : undefined);
   const [active, setActive] = useState<{ video: GsmVideo; title: string } | null>(null);
   const [stop] = useState(() => () => setActive(null));
   const openers = useRef(new Map<string, HTMLButtonElement | null>());
@@ -104,12 +34,9 @@ export function HomeVideoGrid() {
     <div className="mt-6" data-testid="home-video-grid">
       <h3 className="text-center font-display text-xl font-bold leading-tight">Watch <span className="text-accent">GSM</span> videos</h3>
       <ul className="mx-auto mt-3 grid max-w-[420px] grid-cols-3 items-start gap-2 sm:gap-3">
-        {HOME_VIDEO_SLOTS.map((slot, index) => (
+        {slots.map((slot, index) => (
           <li key={slot.key} className="min-w-0" data-slot={slot.key} data-position={index + 1}>
-            {slot.kind === "hosted" ? (
-              <HostedTile preview={slot.preview} held={active !== null} fullFilmRef={remember(slot.original.id)}
-                onFullFilm={() => setActive({ video: slot.original, title: slot.preview.title })} />
-            ) : slot.kind === "video" ? (
+            {slot.kind === "video" ? (
               <div className="min-w-0" data-video-id={slot.video.id}>
                 <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-accent/50 bg-black">
                   <VideoPoster video={slot.video} title={slot.video.title} compact buttonRef={remember(slot.video.id)}

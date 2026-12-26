@@ -111,4 +111,11 @@
 - [x] Home: hero on top; compact social cards + "Total followers" counter near the bottom; three previews in a 3-column grid.
 - [x] Videos: six handpicked newest lessons in fixed order, 2×3.
 - [x] Tests, build, 320/390/desktop checks; commit without publishing.
-- [ ] Owner to supply the link to the traffic lights "Start Here" post (not in the official list; used on Home and Videos).
+- [x] Superseded video selection; the final Traffic Lights slot is now Videos-only and explicitly awaits its exact post link.
+
+# Final screenshot-confirmed video selection (26 Dec 2026, 23:04)
+- [x] Match five exact official covers/IDs and refresh their views; sixth Traffic Lights release remains link-needed.
+- [x] Videos fixed six; Home only top three among these six; preserve all other layout/settings.
+- [x] 167 tests and build pass; 320/390/1280 layout, selection, sum, player URL/fallback and Stop checks pass; homepage regression passes 320/390/820/1440.
+- [x] Tried all five actual official embeds: TikTok returned errors/app prompts, so playback remains unconfirmed; exact post fallbacks preserved. Save without publishing.
+- [ ] Owner to supply exact Traffic Lights – Start Here public TikTok link.
