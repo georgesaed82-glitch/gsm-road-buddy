@@ -21,13 +21,10 @@ const CONTACT: Tab = { to: "/contact", label: "Contact", icon: Phone, match: (p)
 /** Public website tabs: no theory practice or GSM Plus promotion. */
 const REVIEWS: Tab = { to: "/reviews", label: "Reviews", icon: Star, match: (p) => p.startsWith("/reviews") };
 
-const WEB_TABS: Tab[] = [
-  HOME,
-  LESSONS,
-  REVIEWS,
-  { to: "/youtube", label: "Videos", icon: CirclePlay, match: (p, hash) => p.startsWith("/youtube") || (p === "/" && hash === "videos") },
-  CONTACT,
-];
+const VIDEOS: Tab = { to: "/youtube", label: "Videos", icon: CirclePlay, match: (p, hash) => p.startsWith("/youtube") || (p === "/" && hash === "videos") };
+
+const WEB_TABS: Tab[] = [HOME, LESSONS, REVIEWS, VIDEOS, CONTACT];
+const pill = "btn-3d mx-0.5 flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-1.5 text-[11px] font-extrabold leading-none transition-all duration-200";
 
 /** Native app keeps its existing tabs. */
 const NATIVE_TABS: Tab[] = [
@@ -71,22 +68,21 @@ export function BottomTabBar({ placement = "bottom" }: { placement?: "bottom" | 
           const Icon = tab.icon;
           const active = tab.match(pathname, hash);
           if (tab === CONTACT) return <ContactTab key="contact" active={active} />;
+          // Reviews is a green button with a gold star; Videos carries the gold emphasis.
           if (tab === REVIEWS)
             return (
-              <Link
-                key="reviews"
-                to="/reviews"
-                aria-current={active ? "page" : undefined}
-                aria-label="Reviews"
-                className={cn(
-                  "btn-3d mx-0.5 flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-1.5 text-[11px] font-extrabold leading-none transition-all duration-200",
-                  active
-                    ? "border-primary-foreground/60 bg-accent text-accent-foreground"
-                    : "border-accent/70 bg-accent/90 text-accent-foreground hover:bg-accent",
-                )}
-              >
-                <Star className="h-5 w-5" strokeWidth={2.5} />
+              <Link key="reviews" to="/reviews" aria-current={active ? "page" : undefined} aria-label="Reviews" data-tab="reviews"
+                className={cn(pill, "bg-primary text-primary-foreground hover:bg-primary/90", active ? "border-accent" : "border-primary-foreground/30")}>
+                <Star className="h-5 w-5 fill-accent text-accent" strokeWidth={2.5} />
                 <span className="tracking-tight">Reviews</span>
+              </Link>
+            );
+          if (tab === VIDEOS)
+            return (
+              <Link key="videos" to="/youtube" activeOptions={{ includeHash: true }} aria-current={active ? "page" : undefined} aria-label="Videos" data-tab="videos"
+                className={cn(pill, "text-accent-foreground hover:bg-accent", active ? "border-primary-foreground/70 bg-accent" : "border-accent/70 bg-accent/90")}>
+                <CirclePlay className="h-5 w-5" strokeWidth={2.5} />
+                <span className="tracking-tight">Videos</span>
               </Link>
             );
           return (

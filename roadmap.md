@@ -96,3 +96,12 @@
 - [x] 157 tests, build, 320/390/1280 checks pass; committed, unpublished.
 - [x] Owner selected strict top six by official views; replace the varied selection and verify the gallery.
 - [ ] Owner to enter verified profile views and reporting periods in admin.
+
+# Home follow cards, carousel and 2×3 Videos (26 Dec 2026, late)
+
+- [x] "/" opens Home at the top on a fresh visit.
+- [x] Home: large Instagram and TikTok follow cards with Followers/Likes, then three-video swipe carousel.
+- [x] Reviews tab green with gold star; Videos tab gold.
+- [x] Videos: strict top six, 2×3 grid of 9:16 inline players.
+- [x] Tests, build, 320/390/desktop checks; commit without publishing.
+- [ ] Owner to supply the link to the traffic lights "Start Here" post (not in the official list).

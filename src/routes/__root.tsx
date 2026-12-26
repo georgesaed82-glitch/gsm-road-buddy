@@ -218,6 +218,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       {
+        // A fresh visit to "/" opens Home at the top: forget a scroll position remembered from an earlier
+        // visit before the router restores it. Deep links (/#videos), other pages and Back/Forward are untouched.
+        children: `(function(){try{if(location.pathname!=="/"||location.hash)return;var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")return;sessionStorage.removeItem("tsr-scroll-restoration-v1_3")}catch(e){}})()`,
+      },
+      {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",

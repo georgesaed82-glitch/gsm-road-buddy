@@ -15,7 +15,7 @@ import { TIKTOK_SUBSCRIBE_URL, rankByViews, tiktokStats } from "@/lib/tiktok-sta
 type Props = { headingLevel?: "h1" | "h2" };
 const linkStyle = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold outline-hidden focus-visible:ring-3 focus-visible:ring-accent";
 
-/** The Videos page: six full TikTok originals in a 3 by 2 square grid, then the Instagram and TikTok links. */
+/** The Videos page: the strict top six TikTok originals as 9:16 tiles, two across and three down, then the Instagram and TikTok links. */
 export function GsmVideoShowcase({ headingLevel = "h1" }: Props) {
   const [now, setNow] = useState(0);
   const { social } = useSiteSettings();
@@ -31,7 +31,7 @@ export function GsmVideoShowcase({ headingLevel = "h1" }: Props) {
   return (
     <section className="border-y border-border bg-primary text-primary-foreground" aria-label="GSM driving videos" data-testid="gsm-video-showcase">
       <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mx-auto flex max-w-[520px] items-center gap-3">
+        <div className="mx-auto flex max-w-[440px] items-center gap-3">
           <img src={gsmBadge.url} width={512} height={512} loading="lazy" alt="GSM Driving School badge" className="h-10 w-10 shrink-0 rounded-full object-contain ring-1 ring-accent" />
           <div className="min-w-0">
             <Heading className="font-display text-2xl font-bold leading-tight sm:text-3xl">GSM <span className="text-accent">driving videos</span></Heading>
@@ -39,7 +39,7 @@ export function GsmVideoShowcase({ headingLevel = "h1" }: Props) {
           </div>
         </div>
         {stats.length > 0 && (
-          <dl className="mx-auto mt-4 grid max-w-[520px] grid-cols-2 divide-x divide-primary-foreground/15 rounded-xl border border-primary-foreground/15 bg-primary-foreground/5" data-testid="tiktok-stats">
+          <dl className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 divide-x divide-primary-foreground/15 rounded-xl border border-primary-foreground/15 bg-primary-foreground/5" data-testid="tiktok-stats">
             {stats.map((stat) => (
               <div key={stat.key} className="min-w-0 px-2 py-2 text-center" data-stat={stat.key} data-source={stat.source}>
                 <dd className="font-display text-xl font-bold leading-tight text-accent">{stat.value}</dd>
@@ -52,7 +52,7 @@ export function GsmVideoShowcase({ headingLevel = "h1" }: Props) {
         <div className="mt-5">
           <GsmVideoGrid videos={rankByViews(GSM_VIDEOS, videoStats?.views)} views={videoStats?.views ?? null} />
         </div>
-        <div className="mx-auto mt-4 grid max-w-[520px] grid-cols-2 gap-2">
+        <div className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 gap-2">
           <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-testid="instagram-follow" className={`${linkStyle} bg-primary-foreground text-primary`}><InstagramBrandIcon className="h-4 w-4 shrink-0" /> Instagram</a>
           <a href={tiktokUrl} target="_blank" rel="noopener noreferrer" data-testid="tiktok-follow" className={`${linkStyle} bg-tiktok text-tiktok-foreground`}><TikTokIcon className="h-4 w-4 shrink-0" /> TikTok</a>
           <a href={TIKTOK_SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer" data-testid="tiktok-subscribe" className={`${linkStyle} col-span-2 text-accent underline underline-offset-4`}>Subscribe on TikTok</a>

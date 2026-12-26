@@ -9,13 +9,13 @@ export type GsmVideo = {
   id: string;
   /** Full title, used for the viewer and accessible names. */
   title: string;
-  /** Short tile label that stays readable in a three-column grid on a 320px phone. */
+  /** Short label for tight spaces. */
   label: string;
   url: string;
   coverUrl: string;
 };
 
-const video = (id: string, title: string, label: string, coverUrl: string): GsmVideo => ({
+export const gsmTikTokVideo = (id: string, title: string, label: string, coverUrl: string): GsmVideo => ({
   id,
   title,
   label,
@@ -43,12 +43,12 @@ export const HIDDEN_GSM_VIDEO_IDS: readonly string[] = [
  * Add or swap a post only with an id confirmed the same way, never from a guess.
  */
 const CURATED: GsmVideo[] = [
-  video("7720677467043679510", "Roundabouts: 1st, 2nd & 3rd exit", "1st, 2nd & 3rd exit", topExits.url),
-  video("7718702863530069270", "Roundabouts made simple: illuminated lane guides", "Lane guides", corridor.url),
-  video("7720021898142207254", "Third exit: pass or fail with a car alongside?", "Third exit", thirdExit.url),
-  video("7696620494983826710", "Yellow box: pass or fail?", "Yellow box", yellowBox.url),
-  video("7696223743735074070", "Roundabout indicators made simple", "Indicators", indicators.url),
-  video("7708640405113343254", "Blocked right turn: what would you do?", "Blocked right turn", blockedRight.url),
+  gsmTikTokVideo("7720677467043679510", "Roundabouts: 1st, 2nd & 3rd exit", "1st, 2nd & 3rd exit", topExits.url),
+  gsmTikTokVideo("7718702863530069270", "Roundabouts made simple: illuminated lane guides", "Lane guides", corridor.url),
+  gsmTikTokVideo("7720021898142207254", "Third exit: pass or fail with a car alongside?", "Third exit", thirdExit.url),
+  gsmTikTokVideo("7696620494983826710", "Yellow box: pass or fail?", "Yellow box", yellowBox.url),
+  gsmTikTokVideo("7696223743735074070", "Roundabout indicators made simple", "Indicators", indicators.url),
+  gsmTikTokVideo("7708640405113343254", "Blocked right turn: what would you do?", "Blocked right turn", blockedRight.url),
 ];
 
 /** The TikTok originals shown on the website, each exactly once. */

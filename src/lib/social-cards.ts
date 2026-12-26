@@ -1,6 +1,7 @@
 /**
  * Figures for the two social cards on Home. Pure rules only.
- * A card shows Followers and, only when the owner has entered a verified snapshot, Profile views.
+ * Each card shows two cells. TikTok: Followers and Likes. Instagram: Followers and, because Instagram publishes
+ * no account-wide likes total, either a verified owner-entered Profile views snapshot or Likes "Not available".
  * Reach, video views, likes, website traffic and clicks are never shown as profile views,
  * and a missing figure is hidden rather than shown as zero.
  */
@@ -12,11 +13,11 @@ import { TIKTOK_SNAPSHOT, asOfLabel, isDateOnly } from "./tiktok-stats";
 
 export type SocialPlatform = "instagram" | "tiktok";
 export type SocialCardStat = {
-  key: "followers" | "profile-views";
+  key: "followers" | "likes" | "profile-views";
   label: string;
   value: string;
   note: string;
-  source: "checked" | "manual" | "snapshot" | "owner-reported" | "owner-entered";
+  source: "checked" | "manual" | "snapshot" | "owner-reported" | "owner-entered" | "unavailable";
 };
 
 /** The only accounts a figure may describe. */
@@ -95,3 +96,6 @@ export function profileViewsStat(platform: SocialPlatform, input: { siteHandle: 
     source: "owner-entered",
   };
 }
+
+/** Instagram gives no account-wide likes total, so the cell says so rather than showing a made-up number. */
+export const INSTAGRAM_LIKES_UNAVAILABLE: SocialCardStat = { key: "likes", label: "Likes", value: "Not available", note: "Instagram shows no total", source: "unavailable" };

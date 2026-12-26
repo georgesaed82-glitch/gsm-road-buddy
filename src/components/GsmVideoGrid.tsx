@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowUpRight, Play, X } from "lucide-react";
-import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ArrowUpRight, Play, Square } from "lucide-react";
 import { getTikTokPlayerUrl, type GsmVideo } from "@/lib/gsm-videos";
 
 const TIKTOK_ORIGIN = "https://www.tiktok.com";
 /** 89439 → "89.4K", matching how TikTok itself rounds. */
-const compactViews = (n: number) => {
+export const compactViews = (n: number) => {
   const short = (value: number, unit: string) => `${value.toFixed(1).replace(/\.0$/, "")}${unit}`;
   return n >= 1_000_000 ? short(n / 1_000_000, "M") : n >= 1_000 ? short(n / 1_000, "K") : String(n);
 };
 type PlayerState = "loading" | "ready" | "playing" | "paused" | "error";
 
 /**
- * One official TikTok player for one whole post. It exists only while the viewer is open, so there is never
- * a second player, overlapping audio or playback off screen. Sound is asked for, never forced off.
+ * TikTok's official player for one whole post, filling its 9:16 tile. It exists only while its tile is the
+ * active one, so there is never a second player or overlapping audio, and it is removed when it scrolls out
+ * of view. Sound is asked for after the visitor's tap, never forced off.
  */
-function TikTokViewer({ video }: { video: GsmVideo }) {
+function TikTokFrame({ video, onLeave }: { video: GsmVideo; onLeave: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const leave = useRef(onLeave);
+  leave.current = onLeave;
   const [autoplay] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [state, setState] = useState<PlayerState>("loading");
 
@@ -32,7 +33,7 @@ function TikTokViewer({ video }: { video: GsmVideo }) {
       if (message["x-tiktok-player"] !== true) return;
       if (message["type"] === "onPlayerReady") {
         setState("ready");
-        // The visitor's tap opened this viewer, so ask for voice and playback; the browser may still refuse.
+        // The visitor's tap started this player, so ask for voice and playback; the browser may still refuse.
         if (autoplay) { send("unMute"); send("play"); }
       } else if (message["type"] === "onStateChange") {
         if (message["value"] === 1) setState("playing");
@@ -42,75 +43,105 @@ function TikTokViewer({ video }: { video: GsmVideo }) {
       }
     };
     const onVisibility = () => { if (document.visibilityState !== "visible") send("pause"); };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry && !entry.isIntersecting && !document.fullscreenElement) leave.current();
+    }, { threshold: 0.2 });
+    if (frame.current) observer.observe(frame.current);
     window.addEventListener("message", onMessage);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      observer.disconnect();
       window.removeEventListener("message", onMessage);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [video.id, autoplay]);
 
   return (
-    <>
-      <iframe ref={frame} src={getTikTokPlayerUrl(video.id, { autoplay })} title={`TikTok player: ${video.title}`}
-        allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
-        data-testid="tiktok-player" data-state={state}
-        className="mx-auto aspect-[9/16] max-w-[340px] rounded-xl border-0 bg-black"
-        style={{ width: "min(100%, calc((100svh - 11rem) * 9 / 16))" }} />
-      <p className="text-center text-xs leading-snug text-primary-foreground/75" role="status" data-testid="tiktok-player-status">
-        {state === "error" ? "This video could not be played here."
-          : state === "loading" ? "Loading TikTok's player…"
-          : state === "playing" ? "Playing with sound where your browser allows. Sound, pause and full screen are in the player."
-          : "Tap play in the player to watch with sound."}
-      </p>
-      <a href={video.url} target="_blank" rel="noopener noreferrer" data-testid="tiktok-post-link"
-        className="mx-auto inline-flex min-h-11 items-center justify-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-4 outline-hidden focus-visible:ring-3 focus-visible:ring-accent">
-        Not playing? Open this video on TikTok <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-      </a>
-    </>
+    <iframe ref={frame} src={getTikTokPlayerUrl(video.id, { autoplay })} title={`TikTok player: ${video.title}`}
+      allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
+      data-testid="tiktok-player" data-state={state} className="absolute inset-0 h-full w-full border-0 bg-black" />
   );
 }
 
-/** Six full TikTok originals as square tiles, always three across. TikTok loads only after a tile is tapped. */
-export function GsmVideoGrid({ videos, views }: { videos: GsmVideo[]; views?: Record<string, number> | null }) {
-  const [selected, setSelected] = useState<GsmVideo | null>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
+/**
+ * One 9:16 tile: the post's own cover with a play button until tapped, then TikTok's player in the same place.
+ * TikTok is contacted only after that tap.
+ */
+export function TikTokTile({ video, active, onPlay, onStop, views, title }: {
+  video: GsmVideo;
+  active: boolean;
+  onPlay: () => void;
+  onStop: () => void;
+  views?: number | undefined;
+  title?: string;
+}) {
+  const poster = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!active && refocus.current) { refocus.current = false; poster.current?.focus(); }
+  }, [active]);
+  const shownTitle = title ?? video.title;
+
   return (
-    <Dialog open={selected !== null} onOpenChange={(open) => { if (!open) setSelected(null); }}>
-      <ul className="mx-auto grid max-w-[520px] grid-cols-3 gap-2 sm:gap-3" data-testid="gsm-video-grid">
-        {videos.map((video) => {
-          const count = views?.[video.id];
-          return (
-            <li key={video.id} className="min-w-0">
-              <button type="button" aria-label={`Play with sound: ${video.title}`} data-video-id={video.id}
-                onClick={(event) => { opener.current = event.currentTarget; setSelected(video); }}
-                className="group block w-full min-w-0 rounded-xl text-left outline-hidden focus-visible:ring-3 focus-visible:ring-accent">
-                <span className="relative block aspect-square overflow-hidden rounded-xl border border-accent/50 bg-primary-foreground/5">
-                  <img src={video.coverUrl} alt="" width={300} height={400} loading="lazy" className="h-full w-full object-cover object-[50%_88%]" />
-                  <span className="absolute bottom-1.5 right-1.5 grid h-7 w-7 place-items-center rounded-full bg-primary/90 text-accent ring-1 ring-accent sm:h-9 sm:w-9"><Play className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" aria-hidden="true" /></span>
-                </span>
-                <span className="mt-1.5 block text-xs font-semibold leading-tight sm:text-sm">{video.label}</span>
-                {count !== undefined && <span className="block text-[11px] leading-tight text-primary-foreground/65">{compactViews(count)} views</span>}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mx-auto mt-3 max-w-[520px] text-center text-xs leading-snug text-primary-foreground/70">Tap a video to play the full original with sound. This loads TikTok's player, which may set its own cookies.</p>
-      {selected && (
-        <DialogPortal>
-          <DialogOverlay className="z-[200]" />
-          <DialogPrimitive.Content aria-describedby="gsm-viewer-description" onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus(); }}
-            className="fixed left-1/2 top-1/2 z-[201] grid max-h-[100svh] w-[calc(100%_-_1rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-1.5 overflow-y-auto rounded-2xl border border-accent/50 bg-primary px-3 pb-2 pt-1.5 text-primary-foreground shadow-xl">
-            <div className="flex min-h-11 items-center justify-between gap-2">
-              <DialogTitle className="text-sm leading-snug">{selected.title}</DialogTitle>
-              <DialogPrimitive.Close aria-label="Close video" className="grid h-11 w-11 shrink-0 place-items-center rounded-full outline-hidden focus-visible:ring-3 focus-visible:ring-accent"><X className="h-5 w-5" /></DialogPrimitive.Close>
-            </div>
-            <DialogDescription id="gsm-viewer-description" className="sr-only">Full original GSM video in TikTok's player. Play, pause, sound and full screen are inside the player. Escape closes the viewer.</DialogDescription>
-            <TikTokViewer key={selected.id} video={selected} />
-          </DialogPrimitive.Content>
-        </DialogPortal>
+    <div className="min-w-0" data-video-id={video.id} data-active={active}>
+      <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-accent/50 bg-black">
+        {active ? (
+          <TikTokFrame video={video} onLeave={onStop} />
+        ) : (
+          <button ref={poster} type="button" aria-label={`Play with sound: ${shownTitle}`} onClick={onPlay}
+            className="group absolute inset-0 block h-full w-full outline-hidden focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-accent">
+            {/* The post's whole 3:4 cover, uncropped, over a soft blurred copy that fills the 9:16 tile. */}
+            <img src={video.coverUrl} alt="" width={300} height={400} loading="lazy" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-md" />
+            <img src={video.coverUrl} alt="" width={300} height={400} loading="lazy" className="relative h-full w-full object-contain" />
+            <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary/90 text-accent ring-2 ring-accent transition-transform group-hover:scale-105">
+              <Play className="h-5 w-5 translate-x-px fill-current" aria-hidden="true" />
+            </span>
+          </button>
+        )}
+      </div>
+      <p className="mt-1.5 line-clamp-3 text-xs font-semibold leading-tight sm:text-sm">{shownTitle}</p>
+      {views !== undefined && <p className="text-[11px] leading-tight text-primary-foreground/65" data-testid="video-views">{compactViews(views)} views</p>}
+      {active && (
+        <div className="flex flex-wrap items-center gap-x-3 text-xs font-semibold text-accent">
+          <button type="button" data-testid="video-stop" onClick={() => { refocus.current = true; onStop(); }}
+            className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4 outline-hidden focus-visible:ring-3 focus-visible:ring-accent">
+            <Square className="h-3 w-3 fill-current" aria-hidden="true" /> Stop
+          </button>
+          <a href={video.url} target="_blank" rel="noopener noreferrer" data-testid="tiktok-post-link" aria-label={`Open on TikTok: ${shownTitle}`}
+            className="inline-flex min-h-11 items-center gap-0.5 underline underline-offset-4 outline-hidden focus-visible:ring-3 focus-visible:ring-accent">
+            TikTok <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
       )}
-    </Dialog>
+    </div>
+  );
+}
+
+/** Escape stops whichever player is active. */
+export function useEscapeToStop(activeId: string | null, stop: () => void) {
+  useEffect(() => {
+    if (activeId === null) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") stop(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeId, stop]);
+}
+
+/** Six full TikTok originals as 9:16 tiles, two across and three down. One plays at a time, inside its tile. */
+export function GsmVideoGrid({ videos, views }: { videos: GsmVideo[]; views?: Record<string, number> | null }) {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [stop] = useState(() => () => setActiveId(null));
+  useEscapeToStop(activeId, stop);
+  return (
+    <>
+      <ul className="mx-auto grid max-w-[440px] grid-cols-2 gap-x-3 gap-y-4" data-testid="gsm-video-grid">
+        {videos.map((video) => (
+          <li key={video.id} className="min-w-0">
+            <TikTokTile video={video} active={activeId === video.id} onPlay={() => setActiveId(video.id)} onStop={stop} views={views?.[video.id]} />
+          </li>
+        ))}
+      </ul>
+      <p className="mx-auto mt-3 max-w-[440px] text-center text-xs leading-snug text-primary-foreground/70">Tap a video to play the full original here with sound. This loads TikTok's player, which may set its own cookies.</p>
+    </>
   );
 }

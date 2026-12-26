@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { followersStat, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
+import { INSTAGRAM_LIKES_UNAVAILABLE, followersStat, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
 
 const NOW = Date.parse("2026-12-26T12:00:00Z");
 
@@ -49,5 +49,12 @@ describe("social card profile views", () => {
     expect(periodLabel("2026-11-28", "2026-12-25")).toBe("28 Nov – 25 Dec 2026");
     expect(periodLabel("2025-12-20", "2026-01-18")).toBe("20 Dec 2025 – 18 Jan 2026");
     expect(periodLabel("2026-12-25", "2026-12-25")).toBe("25 Dec 2026");
+  });
+});
+
+describe("Instagram likes", () => {
+  it("says Not available instead of inventing a likes total", () => {
+    expect(INSTAGRAM_LIKES_UNAVAILABLE).toMatchObject({ key: "likes", label: "Likes", value: "Not available", source: "unavailable" });
+    expect(INSTAGRAM_LIKES_UNAVAILABLE.value).not.toMatch(/\d/);
   });
 });
