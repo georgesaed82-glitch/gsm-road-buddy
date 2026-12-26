@@ -73,3 +73,9 @@
 - [x] Followers and Likes only; paid-subscriber figure, fallback and admin editor removed.
 - [x] Hide the roundabout posts, pinned stat and four disliked hosted clips; single "Normal stop or emergency?" card; Instagram profile card.
 - [x] Checked Home and Videos at 320/390/1280 on both tabs with play counting blocked; tests and build pass; committed, unpublished.
+
+# Compact phone video section and live logo audit (26 Dec 2026)
+
+- [x] Compact shared showcase on Home and Videos; portrait preview and TikTok player fit below the sticky header at 320/375/390/430 and desktop.
+- [x] Audited all 30 live sitemap pages for icons, share images and schema logo; fixed the relative homepage share image and the offline page's old icon.
+- [x] Tests, build and layout checks pass with play counting blocked; committed, unpublished.

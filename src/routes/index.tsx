@@ -84,8 +84,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Driving Lessons High Street Kensington W8 | Manual & Automatic | GSM" },
       { property: "og:description", content: "Driving lessons in High Street Kensington (W8) and across West London since 2005 — patient, structured automatic and manual lessons for beginners and nervous learners. Call 07961 585231." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: heroCarImage.url },
-      { name: "twitter:image", content: heroCarImage.url },
+      { property: "og:image", content: `https://www.gsmdrivingschool.com${heroCarImage.url}` },
+      { name: "twitter:image", content: `https://www.gsmdrivingschool.com${heroCarImage.url}` },
       { property: "og:url", content: "https://www.gsmdrivingschool.com/" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Driving Lessons High Street Kensington W8 | Manual & Automatic | GSM" },
@@ -195,7 +195,7 @@ function Home() {
         const anchorId = SECTION_META[s.section_type]?.id;
         const wrap = (node: ReactNode) =>
           anchorId ? (
-            <div id={anchorId} key={key} className="scroll-mt-32">
+            <div id={anchorId} key={key} className="scroll-mt-(--gsm-anchor-offset)">
               {node}
             </div>
           ) : (
@@ -206,10 +206,10 @@ function Home() {
             return (
               <div key={key}>
                 {wrap(<HeroSection s={s} />)}
-                <div id="videos" className="scroll-mt-32">
+                <div id="videos" className="scroll-mt-(--gsm-anchor-offset)">
                   <VideoTipsSection />
                 </div>
-                <div id="local-areas" className="scroll-mt-32">
+                <div id="local-areas" className="scroll-mt-(--gsm-anchor-offset)">
                   <LocalAreasSection />
                 </div>
                 <BuddyNote />
@@ -956,17 +956,17 @@ const VIDEO_TOPICS = [
 function VideoTipsSection() {
   return (
     <GsmVideoShowcase variant="home">
-      <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-3 lg:grid-cols-4">
         {VIDEO_TOPICS.map(({ icon: Icon, title, body }) => (
-          <div key={title} className="rounded-2xl box-3d-dark bg-primary-foreground/5 p-5">
-            <Icon className="h-6 w-6 text-accent" aria-hidden="true" />
-            <h3 className="mt-3 font-semibold">{title}</h3>
-            <p className="mt-1 text-sm text-primary-foreground/75">{body}</p>
+          <div key={title} className="min-w-0 rounded-2xl box-3d-dark bg-primary-foreground/5 p-3 sm:p-5">
+            <Icon className="h-5 w-5 text-accent sm:h-6 sm:w-6" aria-hidden="true" />
+            <h3 className="mt-2 text-sm font-semibold leading-snug sm:mt-3 sm:text-base">{title}</h3>
+            <p className="mt-1 text-xs leading-snug text-primary-foreground/75 sm:text-sm">{body}</p>
           </div>
         ))}
       </div>
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button asChild size="lg" variant="outline" className="h-10 rounded-2xl border-primary-foreground/40 bg-transparent px-6 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+      <div className="mt-5 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+        <Button asChild size="lg" variant="outline" className="h-11 rounded-2xl border-primary-foreground/40 bg-transparent px-6 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
           <Link to="/youtube" className="inline-flex items-center gap-2">
             See all GSM videos <ArrowRight className="h-4 w-4" />
           </Link>

@@ -391,6 +391,28 @@ html[dir="rtl"] video {
 .gsm-instagram-follow:hover { filter: brightness(1.08); }
 
 /* Instagram Reel row: swipe only, no visible scrollbar; smooth unless the visitor prefers less motion. */
+/* Anchored sections and players land just below the real sticky website header. */
+:root {
+  /* Used until the header publishes its measured height (--site-header-h) after the page loads. */
+  --gsm-header-fallback: 13.5rem;
+  --gsm-anchor-offset: calc(var(--site-header-h, var(--gsm-header-fallback)) + 0.5rem);
+}
+@media (min-width: 64rem) { :root { --gsm-header-fallback: 17rem; } }
+/* Portrait 9:16 players: the width is derived from the visible height left under the sticky header,
+   so the whole uncropped picture plus the controls beneath it fits on a phone screen. */
+.gsm-fit-player {
+  --gsm-fit-reserve: 6rem;
+  --gsm-fit-max: 300px;
+  width: clamp(150px, calc((100svh - var(--site-header-h, var(--gsm-header-fallback)) - var(--gsm-fit-reserve)) * 9 / 16), var(--gsm-fit-max));
+  max-width: 100%;
+  margin-inline: auto;
+}
+/* TikTok's own player keeps its controls inside the frame, so only a little room is held back. */
+.gsm-fit-embed { --gsm-fit-reserve: 2rem; }
+@media (min-width: 48rem) {
+  .gsm-fit-player { --gsm-fit-reserve: 3rem; --gsm-fit-max: 320px; }
+  .gsm-fit-embed { --gsm-fit-max: 340px; }
+}
 .gsm-reel-scroller { scrollbar-width: none; scroll-behavior: smooth; }
 .gsm-reel-scroller::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) { .gsm-reel-scroller { scroll-behavior: auto; } }

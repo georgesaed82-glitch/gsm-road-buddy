@@ -244,7 +244,7 @@ export function GsmPreviewPlayer({ clips, intro }: { clips: GsmPreview[]; intro?
   );
 
   const progressBar = (
-    <div className="mt-3 flex gap-1.5" aria-hidden="true" data-testid="preview-progress">
+    <div className="mt-2 flex gap-1.5 sm:mt-3" aria-hidden="true" data-testid="preview-progress">
       {clips.map((clip, i) => (
         <span key={clip.id} className="h-1 flex-1 overflow-hidden rounded-full bg-primary-foreground/20">
           <span className="block h-full rounded-full bg-accent" style={{ width: `${i < active ? 100 : i === active ? Math.round(progress * 100) : 0}%` }} />
@@ -264,20 +264,20 @@ export function GsmPreviewPlayer({ clips, intro }: { clips: GsmPreview[]; intro?
 
   if (single) {
     return (
-      <div className="grid gap-y-6 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:grid-rows-[auto_auto] md:gap-x-12 md:gap-y-5" data-testid="gsm-preview-player">
+      <div className="grid gap-y-3 md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-[auto_auto] md:gap-x-12 md:gap-y-5" data-testid="gsm-preview-player">
         {intro ? <div className="min-w-0 md:col-start-2 md:row-start-1 md:self-end">{intro}</div> : null}
-        <div ref={stage} className="mx-auto w-full max-w-[360px] min-w-0 md:col-start-1 md:row-span-2 md:row-start-1 md:max-w-none">
+        <div ref={stage} className="gsm-fit-player min-w-0 scroll-mt-(--gsm-anchor-offset) md:col-start-1 md:row-span-2 md:row-start-1" data-testid="preview-stage">
           {slides}
           {progressBar}
         </div>
-        <div className="mx-auto w-full max-w-[360px] min-w-0 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-none md:self-start">
+        <div className="mx-auto w-full max-w-[300px] min-w-0 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-none md:self-start" data-testid="preview-controls">
           {!intro && <p className="font-display text-lg font-bold leading-snug text-primary-foreground" data-testid="preview-title">{current.title}</p>}
           <div className="flex items-center gap-2">
             {playButton}
             {soundButton}
             {fullScreenButton}
           </div>
-          <p className="mt-3 text-sm text-primary-foreground/70">
+          <p className="mt-2 text-center text-xs text-primary-foreground/70 sm:text-sm md:mt-3 md:text-left">
             Starts muted
             <PlaysLine count={plays?.[current.id]} className="before:mx-1.5 before:content-['·']" />
           </p>
