@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { readProfileViews } from "@/lib/social-cards";
+import type { SocialLinks } from "@/hooks/useSiteSettings";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,7 +29,7 @@ type BusinessValue = {
   address?: string;
 };
 type HoursValue = Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", string>;
-type SocialValue = { facebook?: string; instagram?: string; tiktok?: string; youtube?: string; instagram_followers?: number };
+type SocialValue = Partial<SocialLinks>;
 type FooterValue = { copy?: string; disclaimer?: string };
 
 function SiteSettingsPage() {
@@ -84,6 +86,14 @@ function SiteSettingsPage() {
     if (social.instagram_followers !== undefined && !isValidInstagramFollowers(social.instagram_followers)) {
       toast.error("Instagram followers must be a whole number of 0 or more.");
       return;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    for (const platform of ["instagram", "tiktok"] as const) {
+      const { problem } = readProfileViews(platform, social as Record<string, unknown>, today);
+      if (problem) {
+        toast.error(problem);
+        return;
+      }
     }
     void save("social", social);
   };
@@ -228,6 +238,58 @@ function SiteSettingsPage() {
                   onChange={(e) => setSocial({ ...social, tiktok: e.target.value })}
                 />
               </div>
+              <fieldset className="sm:col-span-2 rounded-lg border p-3">
+                <legend className="px-1 text-sm font-medium">Instagram profile views (optional)</legend>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <Label htmlFor="instagram-profile-views">Profile views</Label>
+                    <Input id="instagram-profile-views" className="mt-1" type="number" min={1} step={1} inputMode="numeric" placeholder="Not set"
+                      value={social.instagram_profile_views ?? ""}
+                      onChange={(e) => setSocial({ ...social, instagram_profile_views: e.target.value === "" ? undefined : Number(e.target.value) })} />
+                  </div>
+                  <div>
+                    <Label htmlFor="instagram-profile-views-from">Period from</Label>
+                    <Input id="instagram-profile-views-from" className="mt-1" type="date"
+                      value={social.instagram_profile_views_from ?? ""}
+                      onChange={(e) => setSocial({ ...social, instagram_profile_views_from: e.target.value || undefined })} />
+                  </div>
+                  <div>
+                    <Label htmlFor="instagram-profile-views-to">Period to</Label>
+                    <Input id="instagram-profile-views-to" className="mt-1" type="date"
+                      value={social.instagram_profile_views_to ?? ""}
+                      onChange={(e) => setSocial({ ...social, instagram_profile_views_to: e.target.value || undefined })} />
+                  </div>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Copy the "Profile views" figure and its exact date range from Instagram Insights. Do not enter reach, video views, likes or clicks. Leave all three blank to show nothing. The home page shows it as "Profile views" with these dates and "Instagram Insights".
+                </p>
+              </fieldset>
+              <fieldset className="sm:col-span-2 rounded-lg border p-3">
+                <legend className="px-1 text-sm font-medium">TikTok profile views (optional)</legend>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <Label htmlFor="tiktok-profile-views">Profile views</Label>
+                    <Input id="tiktok-profile-views" className="mt-1" type="number" min={1} step={1} inputMode="numeric" placeholder="Not set"
+                      value={social.tiktok_profile_views ?? ""}
+                      onChange={(e) => setSocial({ ...social, tiktok_profile_views: e.target.value === "" ? undefined : Number(e.target.value) })} />
+                  </div>
+                  <div>
+                    <Label htmlFor="tiktok-profile-views-from">Period from</Label>
+                    <Input id="tiktok-profile-views-from" className="mt-1" type="date"
+                      value={social.tiktok_profile_views_from ?? ""}
+                      onChange={(e) => setSocial({ ...social, tiktok_profile_views_from: e.target.value || undefined })} />
+                  </div>
+                  <div>
+                    <Label htmlFor="tiktok-profile-views-to">Period to</Label>
+                    <Input id="tiktok-profile-views-to" className="mt-1" type="date"
+                      value={social.tiktok_profile_views_to ?? ""}
+                      onChange={(e) => setSocial({ ...social, tiktok_profile_views_to: e.target.value || undefined })} />
+                  </div>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Copy the "Profile views" figure and its exact date range from TikTok Analytics. Do not enter reach, video views, likes or clicks. Leave all three blank to show nothing. The home page shows it as "Profile views" with these dates and "TikTok Analytics".
+                </p>
+              </fieldset>
               <div>
                 <Label>YouTube URL</Label>
                 <Input

@@ -78,7 +78,7 @@ describe("official TikTok post views", () => {
   it("ranks the most viewed first and leaves posts without a figure in curated order", () => {
     const all = GSM_VIDEOS;
     expect(rankByViews(all, null)).toBe(all);
-    expect(rankByViews(all, null)[0]?.title).toBe("Police approaching: hold your lane?");
+    expect(rankByViews(all, null)[0]?.id).toBe("7718702863530069270");
     const ranked = rankByViews(all, { [all[3]!.id]: 900, [all[0]!.id]: 500, [all[5]!.id]: 900, [HIDDEN_ID]: 999999 });
     expect(ranked.slice(0, 4).map((v) => v.id)).toEqual([all[3]!.id, all[5]!.id, all[0]!.id, all[1]!.id]);
     expect(ranked).toHaveLength(6);

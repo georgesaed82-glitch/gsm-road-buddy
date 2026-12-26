@@ -1,24 +1,22 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { InstagramBrandIcon } from "@/components/InstagramBrandIcon";
 import { TikTokIcon } from "@/components/TikTokIcon";
-import { GsmPreviewPlayer } from "@/components/GsmPreviewPlayer";
 import { GsmVideoGrid } from "@/components/GsmVideoGrid";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useSocialFollowers, useTikTokVideoStats } from "@/hooks/useSocialFollowers";
 import gsmBadge from "@/assets/gsm-purple-badge.png.asset.json";
-import { GSM_HOME_PREVIEWS } from "@/lib/gsm-previews";
+import { GSM_VIDEOS } from "@/lib/gsm-videos";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
 import { tiktokUsername } from "@/lib/social-followers";
 import { safeProfileUrl } from "@/lib/social-profile";
 import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
-import { TIKTOK_SUBSCRIBE_URL, tiktokStats } from "@/lib/tiktok-stats";
+import { TIKTOK_SUBSCRIBE_URL, rankByViews, tiktokStats } from "@/lib/tiktok-stats";
 
-type Props = { headingLevel?: "h1" | "h2"; variant?: "home" | "full"; children?: ReactNode };
+type Props = { headingLevel?: "h1" | "h2" };
 const linkStyle = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold outline-hidden focus-visible:ring-3 focus-visible:ring-accent";
 
-/** A single hosted film on Home; only verified selected tiles on Videos. No feeds or alternate clip rows. */
-export function GsmVideoShowcase({ headingLevel = "h2", variant = "full", children }: Props) {
+/** The Videos page: six full TikTok originals in a 3 by 2 square grid, then the Instagram and TikTok links. */
+export function GsmVideoShowcase({ headingLevel = "h1" }: Props) {
   const [now, setNow] = useState(0);
   const { social } = useSiteSettings();
   const counts = useSocialFollowers();
@@ -29,8 +27,6 @@ export function GsmVideoShowcase({ headingLevel = "h2", variant = "full", childr
   const handle = tiktokUsername(tiktokUrl);
   const stats = tiktokStats({ siteHandle: handle, followers: counts?.tiktok, likes: videoStats?.likes, now });
   const Heading = headingLevel;
-  const home = variant === "home";
-  const clip = GSM_HOME_PREVIEWS[0];
 
   return (
     <section className="border-y border-border bg-primary text-primary-foreground" aria-label="GSM driving videos" data-testid="gsm-video-showcase">
@@ -54,19 +50,13 @@ export function GsmVideoShowcase({ headingLevel = "h2", variant = "full", childr
           </dl>
         )}
         <div className="mt-5">
-          {home && clip ? (
-            <>
-              <GsmPreviewPlayer clips={GSM_HOME_PREVIEWS} centred intro={<h3 className="font-display text-lg font-bold leading-snug">{clip.title}</h3>} />
-              {clip.originalUrl && <div className="text-center"><a href={clip.originalUrl} target="_blank" rel="noopener noreferrer" className={`${linkStyle} text-accent underline underline-offset-4`}>Original lesson on TikTok <ArrowUpRight className="h-3.5 w-3.5" /></a></div>}
-            </>
-          ) : <GsmVideoGrid />}
+          <GsmVideoGrid videos={rankByViews(GSM_VIDEOS, videoStats?.views)} views={videoStats?.views ?? null} />
         </div>
         <div className="mx-auto mt-4 grid max-w-[520px] grid-cols-2 gap-2">
-          <a href={tiktokUrl} target="_blank" rel="noopener noreferrer" data-testid="tiktok-follow" className={`${linkStyle} bg-tiktok text-tiktok-foreground`}><TikTokIcon className="h-4 w-4 shrink-0" /> Follow on TikTok</a>
-          <a href={TIKTOK_SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer" data-testid="tiktok-subscribe" className={`${linkStyle} bg-accent text-accent-foreground`}>Subscribe on TikTok</a>
-          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-testid="instagram-follow" className={`${linkStyle} col-span-2 text-primary-foreground/85 underline underline-offset-4`}><InstagramBrandIcon className="h-4 w-4" /> Instagram</a>
+          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-testid="instagram-follow" className={`${linkStyle} bg-primary-foreground text-primary`}><InstagramBrandIcon className="h-4 w-4 shrink-0" /> Instagram</a>
+          <a href={tiktokUrl} target="_blank" rel="noopener noreferrer" data-testid="tiktok-follow" className={`${linkStyle} bg-tiktok text-tiktok-foreground`}><TikTokIcon className="h-4 w-4 shrink-0" /> TikTok</a>
+          <a href={TIKTOK_SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer" data-testid="tiktok-subscribe" className={`${linkStyle} col-span-2 text-accent underline underline-offset-4`}>Subscribe on TikTok</a>
         </div>
-        {children}
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Star, ArrowRight, Phone, Download, GraduationCap, UserRound, MapPin, Trophy, LifeBuoy, Sparkles, CheckCircle2, Clock, CirclePlay, ParkingSquare, TrafficCone, RotateCw, Eye } from "lucide-react";
-import { GsmVideoShowcase } from "@/components/GsmVideoShowcase";
+import { SocialProfileCards } from "@/components/SocialProfileCards";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { TEAM_PRICE_SUMMARY } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -948,13 +948,13 @@ function CustomSection({ s }: SectionProps) {
 
 function VideoTipsSection() {
   return (
-    <GsmVideoShowcase variant="home">
+    <SocialProfileCards>
       <div className="mt-3 text-center">
         <Link to="/youtube" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline underline-offset-4">
           See all GSM videos <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
-    </GsmVideoShowcase>
+    </SocialProfileCards>
   );
 }
 

@@ -85,4 +85,13 @@
 - [x] Home: one verified red lane-corridor clip, compact inline player.
 - [x] Videos: two-column square tiles and accessible one-at-a-time viewer, no unfilled slots.
 - [x] 150 tests and build pass; checked both routes at 320/390/1280 with all POSTs/social requests blocked, playback/fullscreen/close/Escape/focus/reduced motion; saved without publishing.
-- [ ] Waiting for owner links: Approaching on red and Spot the mistake.
+- [x] Superseded by the six-originals grid; "Spot the mistake" (20 Dec) is now shown, "Approaching on red" not identified.
+
+# Social cards and six originals (26 Dec 2026)
+
+- [x] Home: two stacked social cards (Instagram, then TikTok) with Followers and verified Profile views; no videos.
+- [x] Videos: six verified full TikTok originals in a 3×2 square grid, one official player in a focused viewer.
+- [x] Owner-entered profile-view snapshots with reporting period in admin social settings (form not browser-tested).
+- [x] Icon audit: site clean on www and bare host; Google's cache still holds an old icon; Search Console not connected.
+- [x] 157 tests, build, 320/390/1280 checks pass; committed, unpublished.
+- [ ] Owner to confirm which six videos (question open) and enter profile views in admin.

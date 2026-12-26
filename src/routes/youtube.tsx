@@ -61,8 +61,8 @@ function VideosPage() {
 
   return (
     <div className="bg-background">
-      {/* TikTok-first player and gallery; Instagram sits behind the switch at the top. */}
-      <GsmVideoShowcase headingLevel="h1" variant="full" />
+      {/* Six full TikTok originals in a 3 by 2 grid, then the Instagram and TikTok links. */}
+      <GsmVideoShowcase headingLevel="h1" />
 
       {/* Lessons */}
       <section className="border-y border-border bg-card/50">
