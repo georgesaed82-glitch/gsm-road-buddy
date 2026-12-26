@@ -1,10 +1,3 @@
-import threeExits from "@/assets/reels/three-exits.mp4.asset.json";
-import threeExitsPoster from "@/assets/reels/three-exits-poster.jpg.asset.json";
-import secondSignal from "@/assets/reels/second-signal.mp4.asset.json";
-import secondSignalPoster from "@/assets/reels/second-signal-poster.jpg.asset.json";
-import passing from "@/assets/reels/would-you-pass.mp4.asset.json";
-import passingPoster from "@/assets/reels/would-you-pass-poster.jpg.asset.json";
-
 /**
  * GSM's own Instagram Reels, shown as the swipeable row in the Instagram showcase.
  *
@@ -27,12 +20,12 @@ export type InstagramReel = {
   permalink?: string;
 };
 
-/** Curated owner-authorised GSM previews, not a live Instagram feed. */
-export const GSM_INSTAGRAM_REELS: InstagramReel[] = [
-  { id: "three-exits", title: "Three exits", videoUrl: threeExits.url, posterUrl: threeExitsPoster.url },
-  { id: "second-signal", title: "Second signal", videoUrl: secondSignal.url, posterUrl: secondSignalPoster.url },
-  { id: "would-you-pass", title: "Would you pass?", videoUrl: passing.url, posterUrl: passingPoster.url },
-];
+/**
+ * Empty by the owner's decision (26 Dec 2026): "Three exits", "Second signal" and "Would you pass?" are hidden
+ * from the website (their files stay in src/assets/reels). The branded Instagram profile card shows instead.
+ * Do not list those clips again without the owner asking.
+ */
+export const GSM_INSTAGRAM_REELS: InstagramReel[] = [];
 
 /** Site-hosted file path, or an HTTPS address. */
 function isMediaUrl(value: string | undefined): value is string {

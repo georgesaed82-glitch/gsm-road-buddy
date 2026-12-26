@@ -38,9 +38,17 @@ export const listSiteSettings = createServerFn({ method: "GET" }).handler(
       .from("site_settings")
       .select("key, value, updated_at");
     if (error) throw new Error(error.message);
-    return (data ?? []) as SiteSettingsRow[];
+    return ((data ?? []) as SiteSettingsRow[]).map(withoutPaidSubscribers);
   },
 );
+
+/** The public website never receives a TikTok paid-subscriber figure, even if an old one is still saved. */
+function withoutPaidSubscribers(row: SiteSettingsRow): SiteSettingsRow {
+  const value: unknown = row.value;
+  if (row.key !== "social" || typeof value !== "object" || value === null || Array.isArray(value)) return row;
+  const kept = Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith("tiktok_paid_subscribers")));
+  return { ...row, value: kept as SiteSettingsRow["value"] };
+}
 
 export const listAllSiteSettings = createServerFn({ method: "GET" }).handler(
   async (): Promise<SiteSettingsRow[]> => {

@@ -1,5 +1,5 @@
 import type { Json } from "@/integrations/supabase/types";
-import { GSM_VIDEOS, FEATURED_GSM_VIDEO_ID } from "./gsm-videos";
+import { GSM_VIDEOS } from "./gsm-videos";
 import { resolveInstagramUrl } from "./instagram";
 import {
   TIKTOK_VIDEO_SYNC_KEY,
@@ -86,7 +86,7 @@ export function createTikTokVideoFetcher(env: Record<string, string | undefined>
   const connectionKey = env["TIKTOK_API_KEY"];
   if (!lovableKey || !connectionKey) return null;
   const headers = { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connectionKey };
-  const ids = [FEATURED_GSM_VIDEO_ID, ...GSM_VIDEOS.map((v) => v.id)];
+  const ids = GSM_VIDEOS.map((v) => v.id);
   return async () => {
     const account = await readOnlyGet("TikTok account", TIKTOK_ACCOUNT_URL, headers, readTikTokAccount, fetchImpl);
     if (!account.ok) return account;

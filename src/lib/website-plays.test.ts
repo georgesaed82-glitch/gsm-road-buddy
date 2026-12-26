@@ -24,8 +24,8 @@ function play(meter: ReturnType<typeof createPlayMeter>, id: string, from: numbe
 }
 
 describe("free previews", () => {
-  it("leads with the two new clips, then the three existing ones, all site-hosted", () => {
-    expect(GSM_PREVIEWS.map((p) => p.title)).toEqual(["Would you stop or go?", "Normal stop or emergency?", "Three exits", "Second signal", "Would you pass?"]);
+  it("shows only 'Normal stop or emergency?', site-hosted", () => {
+    expect(GSM_PREVIEWS.map((p) => p.title)).toEqual(["Normal stop or emergency?"]);
     expect(GSM_PREVIEWS.map((p) => p.id)).toEqual([...GSM_PREVIEW_IDS]);
     for (const p of GSM_PREVIEWS) {
       expect(p.videoUrl.startsWith("/__l5e/assets-v1/")).toBe(true);
@@ -34,34 +34,34 @@ describe("free previews", () => {
   });
 
   it("accepts only the listed preview ids", () => {
-    expect(isGsmPreviewId("stop-or-go")).toBe(true);
-    for (const bad of ["7718702863530069270", "social", "website_plays_stop-or-go", "", 3, null]) expect(isGsmPreviewId(bad)).toBe(false);
-    expect(websitePlayKey("stop-or-go")).toBe("website_plays_stop-or-go");
+    expect(isGsmPreviewId("normal-or-emergency")).toBe(true);
+    for (const bad of ["stop-or-go", "three-exits", "second-signal", "would-you-pass", "7718702863530069270", "social", "website_plays_normal-or-emergency", "", 3, null]) expect(isGsmPreviewId(bad)).toBe(false);
+    expect(websitePlayKey("normal-or-emergency")).toBe("website_plays_normal-or-emergency");
   });
 });
 
 describe("website play meter", () => {
   it("counts once after three seconds of playback and never again", () => {
     const meter = createPlayMeter();
-    expect(play(meter, "stop-or-go", 0, 2.75)).toBe(0);
-    expect(play(meter, "stop-or-go", 3, 1)).toBe(1);
-    expect(play(meter, "stop-or-go", 0, 15)).toBe(0);
+    expect(play(meter, "normal-or-emergency", 0, 2.75)).toBe(0);
+    expect(play(meter, "normal-or-emergency", 3, 1)).toBe(1);
+    expect(play(meter, "normal-or-emergency", 0, 15)).toBe(0);
   });
 
   it("ignores page loads, clicks, seeks and playback that is not visible", () => {
     const meter = createPlayMeter();
-    expect(meter.add("three-exits", 0, true)).toBe(false);
-    expect(meter.add("three-exits", 12, true)).toBe(false);
-    expect(meter.add("three-exits", 2, true)).toBe(false);
-    expect(play(meter, "three-exits", 0, 10, false)).toBe(0);
-    expect(play(meter, "three-exits", 0, 3.5)).toBe(1);
+    expect(meter.add("clip-a", 0, true)).toBe(false);
+    expect(meter.add("clip-a", 12, true)).toBe(false);
+    expect(meter.add("clip-a", 2, true)).toBe(false);
+    expect(play(meter, "clip-a", 0, 10, false)).toBe(0);
+    expect(play(meter, "clip-a", 0, 3.5)).toBe(1);
   });
 
   it("does not count a preview already counted in this browser session", () => {
-    const meter = createPlayMeter(["second-signal"]);
-    expect(play(meter, "second-signal", 0, 10)).toBe(0);
-    expect(play(meter, "would-you-pass", 0, 4)).toBe(1);
-    expect(meter.counted().sort()).toEqual(["second-signal", "would-you-pass"]);
+    const meter = createPlayMeter(["clip-b"]);
+    expect(play(meter, "clip-b", 0, 10)).toBe(0);
+    expect(play(meter, "clip-c", 0, 4)).toBe(1);
+    expect(meter.counted().sort()).toEqual(["clip-b", "clip-c"]);
   });
 });
 
@@ -75,12 +75,12 @@ describe("website play totals", () => {
 
   it("adds exactly one per play, also when visitors arrive together", async () => {
     const { rows, store } = memoryStore();
-    const id: GsmPreviewId = "stop-or-go";
+    const id: GsmPreviewId = "normal-or-emergency";
     expect(await recordPlay(store, id, now)).toBe(1);
     const results = await Promise.all([recordPlay(store, id, now + 1), recordPlay(store, id, now + 2), recordPlay(store, id, now + 3)]);
     expect(results.filter((r) => r !== null).sort()).toEqual([2, 3, 4]);
     expect(rows.get(id)?.count).toBe(4);
-    expect(rows.has("three-exits")).toBe(false);
+    expect(rows.has("clip-a")).toBe(false);
   });
 
   it("stops counting past the per-minute ceiling and resumes in the next minute", () => {

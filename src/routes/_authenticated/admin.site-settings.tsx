@@ -13,7 +13,6 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { listAllSiteSettings, upsertSiteSetting } from "@/lib/cms.functions";
 import { isValidInstagramFollowers } from "@/lib/instagram";
 import { InstagramFollowerSyncSettings } from "@/components/InstagramFollowerSyncSettings";
-import { TIKTOK_SNAPSHOT, isDateOnly } from "@/lib/tiktok-stats";
 export const Route = createFileRoute("/_authenticated/admin/site-settings")({
   head: () => ({ meta: [{ title: "Site settings · Admin" }] }),
   component: SiteSettingsPage,
@@ -28,7 +27,7 @@ type BusinessValue = {
   address?: string;
 };
 type HoursValue = Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", string>;
-type SocialValue = { facebook?: string; instagram?: string; tiktok?: string; youtube?: string; instagram_followers?: number; tiktok_paid_subscribers?: number; tiktok_paid_subscribers_date?: string };
+type SocialValue = { facebook?: string; instagram?: string; tiktok?: string; youtube?: string; instagram_followers?: number };
 type FooterValue = { copy?: string; disclaimer?: string };
 
 function SiteSettingsPage() {
@@ -85,14 +84,6 @@ function SiteSettingsPage() {
     if (social.instagram_followers !== undefined && !isValidInstagramFollowers(social.instagram_followers)) {
       toast.error("Instagram followers must be a whole number of 0 or more.");
       return;
-    }
-    const paid = social.tiktok_paid_subscribers;
-    const paidDate = social.tiktok_paid_subscribers_date;
-    if (paid !== undefined || paidDate) {
-      if (!isValidInstagramFollowers(paid) || !isDateOnly(paidDate)) {
-        toast.error("TikTok paid subscribers needs a whole number and the date it was correct.");
-        return;
-      }
     }
     void save("social", social);
   };
@@ -235,40 +226,6 @@ function SiteSettingsPage() {
                   className="mt-1"
                   value={social.tiktok ?? ""}
                   onChange={(e) => setSocial({ ...social, tiktok: e.target.value })}
-                />
-              </div>
-              <div>
-                <Label htmlFor="tiktok-paid-subscribers">TikTok paid subscribers</Label>
-                <Input
-                  id="tiktok-paid-subscribers"
-                  className="mt-1"
-                  type="number"
-                  min={0}
-                  step={1}
-                  inputMode="numeric"
-                  placeholder={String(TIKTOK_SNAPSHOT.paidSubscribers)}
-                  aria-describedby="tiktok-paid-subscribers-help"
-                  value={social.tiktok_paid_subscribers ?? ""}
-                  onChange={(e) => {
-                    const { tiktok_paid_subscribers: _removed, ...rest } = social;
-                    setSocial(e.target.value === "" ? rest : { ...rest, tiktok_paid_subscribers: Number(e.target.value) });
-                  }}
-                />
-                <p id="tiktok-paid-subscribers-help" className="mt-1 text-sm text-muted-foreground">
-                  Shown on Home and Videos as “Paid subscribers”, separate from followers. TikTok does not provide this number, so update it here with its date. Leave both blank to show {TIKTOK_SNAPSHOT.paidSubscribers} as of 25 Dec 2026.
-                </p>
-              </div>
-              <div>
-                <Label htmlFor="tiktok-paid-subscribers-date">Paid subscribers correct on</Label>
-                <Input
-                  id="tiktok-paid-subscribers-date"
-                  className="mt-1"
-                  type="date"
-                  value={social.tiktok_paid_subscribers_date ?? ""}
-                  onChange={(e) => {
-                    const { tiktok_paid_subscribers_date: _removed, ...rest } = social;
-                    setSocial(e.target.value === "" ? rest : { ...rest, tiktok_paid_subscribers_date: e.target.value });
-                  }}
                 />
               </div>
               <div>

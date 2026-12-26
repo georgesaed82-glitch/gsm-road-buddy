@@ -67,3 +67,9 @@
 - [x] Replace the baked-in seal with the approved badge in one shared composition for headers and menus.
 - [x] Audit article publisher/default logos and crawler/icon paths without changing settings or article covers.
 - [x] Check desktop/phone rendering, tests and build; commit without publishing.
+
+# Showcase correction (26 Dec 2026)
+
+- [x] Followers and Likes only; paid-subscriber figure, fallback and admin editor removed.
+- [x] Hide the roundabout posts, pinned stat and four disliked hosted clips; single "Normal stop or emergency?" card; Instagram profile card.
+- [x] Checked Home and Videos at 320/390/1280 on both tabs with play counting blocked; tests and build pass; committed, unpublished.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import type { GsmPreview } from "@/lib/gsm-previews";
 import { useWebsitePlays } from "@/hooks/useWebsitePlays";
@@ -17,8 +17,10 @@ function PlaysLine({ count, className = "" }: { count: number | undefined; class
  * GSM's free previews, hosted by this site: one 9:16 clip plays at a time, muted until the visitor
  * turns sound on. Every control sits outside the picture so teaching graphics and captions stay clear.
  * No media is requested until a clip actually plays.
+ * With one clip it is a single centred card: no arrows, counters, slide indicators or thumbnails.
+ * `intro` is the heading block; it sits above the picture on phones and beside it on wider screens.
  */
-export function GsmPreviewPlayer({ clips }: { clips: GsmPreview[] }) {
+export function GsmPreviewPlayer({ clips, intro }: { clips: GsmPreview[]; intro?: ReactNode }) {
   const [active, setActive] = useState(0);
   const [wantPlay, setWantPlay] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -179,6 +181,14 @@ export function GsmPreviewPlayer({ clips }: { clips: GsmPreview[] }) {
   function onEnded(index: number) {
     if (index !== live.current.active) return;
     setProgress(1);
+    const only = clips.length === 1 ? clips[0] : undefined;
+    const onlyVideo = only ? videos.current.get(only.id) : undefined;
+    // A single preview simply starts again; the play meter still counts it once per visit.
+    if (onlyVideo && live.current.wantPlay && live.current.visible && !reducedMotion() && !document.fullscreenElement) {
+      onlyVideo.currentTime = 0;
+      start(onlyVideo);
+      return;
+    }
     // Continue to the next clip unless the visitor paused or prefers reduced motion.
     if (live.current.wantPlay && live.current.visible && !reducedMotion() && clips.length > 1 && !document.fullscreenElement) {
       const next = (index + 1) % clips.length;
@@ -198,90 +208,134 @@ export function GsmPreviewPlayer({ clips }: { clips: GsmPreview[] }) {
 
   const current = clips[active];
   if (!current) return null;
+  const single = clips.length === 1;
+
+  const slides = (
+    <ul ref={list} {...(single ? {} : { onScroll })} className={single ? "flex" : "gsm-reel-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 scroll-px-4 sm:px-0 sm:scroll-px-0"}>
+      {clips.map((clip, i) => {
+        const isActive = i === active;
+        const isPlaying = isActive && playing;
+        return (
+          <li key={clip.id} data-slide data-active={isActive} data-playing={isPlaying} {...(single ? {} : { "aria-label": `Preview ${i + 1} of ${clips.length}: ${clip.title}` })} className={single ? "w-full" : "w-[min(76vw,320px)] shrink-0 snap-start snap-always lg:w-[300px]"}>
+            <div className={`relative aspect-[9/16] overflow-hidden rounded-2xl bg-black ring-2 transition-shadow ${isActive ? "ring-accent" : "ring-primary-foreground/15"}`}>
+              <img src={clip.posterUrl} alt="" width={540} height={960} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
+              <video
+                ref={(el) => { if (el) videos.current.set(clip.id, el); else videos.current.delete(clip.id); }}
+                src={clip.videoUrl}
+                muted={muted}
+                playsInline
+                preload="none"
+                aria-label={clip.title}
+                className="absolute inset-0 h-full w-full object-contain"
+                onPlaying={() => { if (i === live.current.active) { setPlaying(true); setEnded(false); } }}
+                onPause={() => { if (i === live.current.active) setPlaying(false); }}
+                onTimeUpdate={(e) => onTime(i, e.currentTarget, clip.id)}
+                onEnded={() => onEnded(i)}
+                onVolumeChange={(e) => { if (i === live.current.active && e.currentTarget.muted !== live.current.muted) { live.current.muted = e.currentTarget.muted; setMuted(e.currentTarget.muted); } }}
+              />
+              <button type="button" onClick={() => toggle(i)} aria-label={`${isPlaying ? "Pause" : "Play"} ${clip.title}`} className="absolute inset-0 flex items-center justify-center outline-hidden focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-accent">
+                {!isPlaying && <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/85 text-primary-foreground shadow-lg ring-1 ring-accent/70">{isActive && ended ? <RotateCcw className="h-6 w-6" /> : <Play className="h-6 w-6 translate-x-0.5 fill-current" />}</span>}
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const progressBar = (
+    <div className="mt-3 flex gap-1.5" aria-hidden="true" data-testid="preview-progress">
+      {clips.map((clip, i) => (
+        <span key={clip.id} className="h-1 flex-1 overflow-hidden rounded-full bg-primary-foreground/20">
+          <span className="block h-full rounded-full bg-accent" style={{ width: `${i < active ? 100 : i === active ? Math.round(progress * 100) : 0}%` }} />
+        </span>
+      ))}
+    </div>
+  );
+
+  const playButton = (
+    <button type="button" onClick={() => toggle(active)} data-testid="preview-play" className="inline-flex h-11 min-w-28 grow items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-accent-foreground outline-hidden transition-colors hover:bg-accent/90 focus-visible:ring-3 focus-visible:ring-primary-foreground sm:grow-0">
+      {playing ? <><Pause className="h-4 w-4 fill-current" /> Pause</> : ended ? <><RotateCcw className="h-4 w-4" /> Replay</> : <><Play className="h-4 w-4 fill-current" /> Play</>}
+    </button>
+  );
+  const soundButton = <button type="button" className={controlBtn} aria-label={muted ? "Turn sound on" : "Turn sound off"} aria-pressed={!muted} disabled={!current.hasSound} onClick={toggleSound} data-testid="preview-sound">{muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>;
+  const fullScreenButton = <button type="button" className={controlBtn} aria-label="Watch full screen" onClick={expand}><Maximize2 className="h-5 w-5" /></button>;
+  const noAudioNote = !current.hasSound && <p className="mt-0.5 text-xs text-primary-foreground/60">This clip has no audio.</p>;
+
+  if (single) {
+    return (
+      <div className="grid gap-y-6 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:grid-rows-[auto_auto] md:gap-x-12 md:gap-y-5" data-testid="gsm-preview-player">
+        {intro ? <div className="min-w-0 md:col-start-2 md:row-start-1 md:self-end">{intro}</div> : null}
+        <div ref={stage} className="mx-auto w-full max-w-[360px] min-w-0 md:col-start-1 md:row-span-2 md:row-start-1 md:max-w-none">
+          {slides}
+          {progressBar}
+        </div>
+        <div className="mx-auto w-full max-w-[360px] min-w-0 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-none md:self-start">
+          {!intro && <p className="font-display text-lg font-bold leading-snug text-primary-foreground" data-testid="preview-title">{current.title}</p>}
+          <div className="flex items-center gap-2">
+            {playButton}
+            {soundButton}
+            {fullScreenButton}
+          </div>
+          <p className="mt-3 text-sm text-primary-foreground/70">
+            Starts muted
+            <PlaysLine count={plays?.[current.id]} className="before:mx-1.5 before:content-['·']" />
+          </p>
+          {noAudioNote}
+          <p role="status" className="sr-only">{`${current.title}${playing ? ", playing" : ", paused"}`}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-10" data-testid="gsm-preview-player">
-      <div ref={stage} className="min-w-0">
-        <div role="region" aria-roledescription="carousel" aria-label="Free GSM video previews" tabIndex={0} onKeyDown={onKey} className="-mx-4 outline-hidden focus-visible:ring-3 focus-visible:ring-accent sm:mx-0">
-          <ul ref={list} onScroll={onScroll} className="gsm-reel-scroller flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 scroll-px-4 sm:px-0 sm:scroll-px-0">
-            {clips.map((clip, i) => {
-              const isActive = i === active;
-              const isPlaying = isActive && playing;
-              return (
-                <li key={clip.id} data-slide data-active={isActive} data-playing={isPlaying} aria-label={`Preview ${i + 1} of ${clips.length}: ${clip.title}`} className="w-[min(76vw,320px)] shrink-0 snap-start snap-always lg:w-[300px]">
-                  <div className={`relative aspect-[9/16] overflow-hidden rounded-2xl bg-black ring-2 transition-shadow ${isActive ? "ring-accent" : "ring-primary-foreground/15"}`}>
-                    <img src={clip.posterUrl} alt="" width={540} height={960} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
-                    <video
-                      ref={(el) => { if (el) videos.current.set(clip.id, el); else videos.current.delete(clip.id); }}
-                      src={clip.videoUrl}
-                      muted={muted}
-                      playsInline
-                      preload="none"
-                      aria-label={clip.title}
-                      className="absolute inset-0 h-full w-full object-contain"
-                      onPlaying={() => { if (i === live.current.active) { setPlaying(true); setEnded(false); } }}
-                      onPause={() => { if (i === live.current.active) setPlaying(false); }}
-                      onTimeUpdate={(e) => onTime(i, e.currentTarget, clip.id)}
-                      onEnded={() => onEnded(i)}
-                      onVolumeChange={(e) => { if (i === live.current.active && e.currentTarget.muted !== live.current.muted) { live.current.muted = e.currentTarget.muted; setMuted(e.currentTarget.muted); } }}
-                    />
-                    <button type="button" onClick={() => toggle(i)} aria-label={`${isPlaying ? "Pause" : "Play"} ${clip.title}`} className="absolute inset-0 flex items-center justify-center outline-hidden focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-accent">
-                      {!isPlaying && <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/85 text-primary-foreground shadow-lg ring-1 ring-accent/70">{isActive && ended ? <RotateCcw className="h-6 w-6" /> : <Play className="h-6 w-6 translate-x-0.5 fill-current" />}</span>}
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+    <>
+      {intro ? <div className="mb-6">{intro}</div> : null}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-10" data-testid="gsm-preview-player">
+        <div ref={stage} className="min-w-0">
+          <div role="region" aria-roledescription="carousel" aria-label="Free GSM video previews" tabIndex={0} onKeyDown={onKey} className="-mx-4 outline-hidden focus-visible:ring-3 focus-visible:ring-accent sm:mx-0">
+            {slides}
+          </div>
+          {progressBar}
+
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+            <div className="min-w-0">
+              <p className="font-display text-lg font-bold leading-snug text-primary-foreground" data-testid="preview-title">{current.title}</p>
+              <p className="mt-0.5 text-sm text-primary-foreground/70">
+                Free preview {active + 1} of {clips.length}
+                <PlaysLine count={plays?.[current.id]} className="before:mx-1.5 before:content-['·']" />
+              </p>
+              {noAudioNote}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {soundButton}
+              {fullScreenButton}
+            </div>
+          </div>
+
+          <div className="mt-3 flex items-center gap-2">
+            <button type="button" className={controlBtn} aria-label="Previous preview" disabled={active === 0} onClick={() => choose(active - 1, wantPlay)}><ChevronLeft className="h-5 w-5" /></button>
+            {playButton}
+            <button type="button" className={controlBtn} aria-label="Next preview" disabled={active >= clips.length - 1} onClick={() => choose(active + 1, wantPlay)}><ChevronRight className="h-5 w-5" /></button>
+          </div>
+          <p role="status" className="sr-only">{`Preview ${active + 1} of ${clips.length}: ${current.title}${playing ? ", playing" : ", paused"}`}</p>
         </div>
 
-        <div className="mt-3 flex gap-1.5" aria-hidden="true" data-testid="preview-progress">
+        <ul className="hidden content-start gap-3 lg:grid lg:grid-cols-2" aria-label="Choose a preview">
           {clips.map((clip, i) => (
-            <span key={clip.id} className="h-1 flex-1 overflow-hidden rounded-full bg-primary-foreground/20">
-              <span className="block h-full rounded-full bg-accent" style={{ width: `${i < active ? 100 : i === active ? Math.round(progress * 100) : 0}%` }} />
-            </span>
+            <li key={clip.id} className="min-w-0">
+              <button type="button" onClick={() => choose(i, true)} aria-current={i === active ? "true" : undefined} aria-label={`Play ${clip.title}`} className={`grid w-full grid-cols-[84px_minmax(0,1fr)] items-center gap-3 rounded-2xl border p-2 text-left outline-hidden transition-colors focus-visible:ring-3 focus-visible:ring-accent ${i === active ? "border-accent bg-primary-foreground/10" : "border-primary-foreground/15 hover:bg-primary-foreground/5"}`}>
+                <img src={clip.posterUrl} alt="" width={540} height={960} loading="lazy" decoding="async" className="aspect-[9/16] w-full rounded-lg bg-black object-cover" />
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{i === active ? "Now showing" : `Preview ${i + 1}`}</span>
+                  <span className="mt-1 block font-semibold leading-snug text-primary-foreground">{clip.title}</span>
+                  <PlaysLine count={plays?.[clip.id]} className="mt-1 block text-xs text-primary-foreground/65" />
+                </span>
+              </button>
+            </li>
           ))}
-        </div>
-
-        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-          <div className="min-w-0">
-            <p className="font-display text-lg font-bold leading-snug text-primary-foreground" data-testid="preview-title">{current.title}</p>
-            <p className="mt-0.5 text-sm text-primary-foreground/70">
-              Free preview {active + 1} of {clips.length}
-              <PlaysLine count={plays?.[current.id]} className="before:mx-1.5 before:content-['·']" />
-            </p>
-            {!current.hasSound && <p className="mt-0.5 text-xs text-primary-foreground/60">This clip has no audio.</p>}
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <button type="button" className={controlBtn} aria-label={muted ? "Turn sound on" : "Turn sound off"} aria-pressed={!muted} disabled={!current.hasSound} onClick={toggleSound} data-testid="preview-sound">{muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
-            <button type="button" className={controlBtn} aria-label="Watch full screen" onClick={expand}><Maximize2 className="h-5 w-5" /></button>
-          </div>
-        </div>
-
-        <div className="mt-3 flex items-center gap-2">
-          <button type="button" className={controlBtn} aria-label="Previous preview" disabled={active === 0} onClick={() => choose(active - 1, wantPlay)}><ChevronLeft className="h-5 w-5" /></button>
-          <button type="button" onClick={() => toggle(active)} data-testid="preview-play" className="inline-flex h-11 min-w-28 grow items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-accent-foreground outline-hidden transition-colors hover:bg-accent/90 focus-visible:ring-3 focus-visible:ring-primary-foreground sm:grow-0">
-            {playing ? <><Pause className="h-4 w-4 fill-current" /> Pause</> : ended ? <><RotateCcw className="h-4 w-4" /> Replay</> : <><Play className="h-4 w-4 fill-current" /> Play</>}
-          </button>
-          <button type="button" className={controlBtn} aria-label="Next preview" disabled={active >= clips.length - 1} onClick={() => choose(active + 1, wantPlay)}><ChevronRight className="h-5 w-5" /></button>
-        </div>
-        <p role="status" className="sr-only">{`Preview ${active + 1} of ${clips.length}: ${current.title}${playing ? ", playing" : ", paused"}`}</p>
+        </ul>
       </div>
-
-      <ul className="hidden content-start gap-3 lg:grid lg:grid-cols-2" aria-label="Choose a preview">
-        {clips.map((clip, i) => (
-          <li key={clip.id} className="min-w-0">
-            <button type="button" onClick={() => choose(i, true)} aria-current={i === active ? "true" : undefined} aria-label={`Play ${clip.title}`} className={`grid w-full grid-cols-[84px_minmax(0,1fr)] items-center gap-3 rounded-2xl border p-2 text-left outline-hidden transition-colors focus-visible:ring-3 focus-visible:ring-accent ${i === active ? "border-accent bg-primary-foreground/10" : "border-primary-foreground/15 hover:bg-primary-foreground/5"}`}>
-              <img src={clip.posterUrl} alt="" width={540} height={960} loading="lazy" decoding="async" className="aspect-[9/16] w-full rounded-lg bg-black object-cover" />
-              <span className="min-w-0">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{i === active ? "Now showing" : `Preview ${i + 1}`}</span>
-                <span className="mt-1 block font-semibold leading-snug text-primary-foreground">{clip.title}</span>
-                <PlaysLine count={plays?.[clip.id]} className="mt-1 block text-xs text-primary-foreground/65" />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    </>
   );
 }

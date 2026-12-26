@@ -8,18 +8,18 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useSocialFollowers, useTikTokVideoStats } from "@/hooks/useSocialFollowers";
 import gsmBadge from "@/assets/gsm-purple-badge.png.asset.json";
 import { GSM_PREVIEWS } from "@/lib/gsm-previews";
-import { FEATURED_GSM_VIDEO, GALLERY_GSM_VIDEOS, getTikTokPlayerUrl, type GsmVideo } from "@/lib/gsm-videos";
+import { GSM_VIDEOS, getTikTokPlayerUrl, type GsmVideo } from "@/lib/gsm-videos";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramFollowers, resolveInstagramUrl } from "@/lib/instagram";
 import { GSM_INSTAGRAM_REELS, usableInstagramReels } from "@/lib/instagram-reels";
 import { freshnessLabel, tiktokUsername } from "@/lib/social-followers";
 import { safeProfileUrl } from "@/lib/social-profile";
 import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
-import { PINNED_ROUNDABOUTS_STAT, TIKTOK_SUBSCRIBE_URL, asOfLabel, formatExact, rankByViews, tiktokStats } from "@/lib/tiktok-stats";
+import { TIKTOK_SUBSCRIBE_URL, formatExact, rankByViews, tiktokStats } from "@/lib/tiktok-stats";
 
 type Platform = "tiktok" | "instagram";
 type Props = {
   headingLevel?: "h1" | "h2";
-  /** "home" shows a shorter list of TikTok originals; "full" shows them all. */
+  /** Kept for callers; both pages now show the same six TikTok originals. */
   variant?: "home" | "full";
   children?: ReactNode;
 };
@@ -28,11 +28,13 @@ const eyebrow = "flex items-center gap-2 text-[11px] font-semibold uppercase tra
 const cta = "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-base font-bold outline-hidden transition-colors focus-visible:ring-3 focus-visible:ring-accent sm:w-auto";
 
 /** GSM's real TikTok posts. TikTok's own player is requested only after the visitor chooses a post. */
-function TikTokOriginals({ limit, views, checkedAt, Sub }: { limit?: number; views: Record<string, number> | null; checkedAt: string | null; Sub: "h2" | "h3" }) {
-  const [selected, setSelected] = useState<GsmVideo>(FEATURED_GSM_VIDEO);
+function TikTokOriginals({ views, checkedAt, Sub }: { views: Record<string, number> | null; checkedAt: string | null; Sub: "h2" | "h3" }) {
+  // Only the posts the website shows are ever ranked; the curated first post leads until real view figures exist.
+  const ranked = rankByViews(GSM_VIDEOS, views);
+  const [chosenId, setChosenId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const ranked = rankByViews([FEATURED_GSM_VIDEO, ...GALLERY_GSM_VIDEOS], views);
-  const shown = limit ? ranked.slice(0, limit) : ranked;
+  const selected: GsmVideo | undefined = ranked.find((v) => v.id === chosenId) ?? ranked[0];
+  if (!selected) return null;
   const viewsOf = (id: string) => views?.[id];
 
   return (
@@ -41,9 +43,6 @@ function TikTokOriginals({ limit, views, checkedAt, Sub }: { limit?: number; vie
       <Sub className="mt-3 font-display text-2xl font-black leading-tight tracking-tight sm:text-3xl">GSM’s <span className="text-accent">TikTok originals</span></Sub>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-primary-foreground/75">
         Real posts from @gsm.drivingschool. Choosing one loads TikTok’s own player here; nothing from TikTok loads before you choose.
-      </p>
-      <p className="mt-3 text-sm text-primary-foreground/80" data-testid="tiktok-pinned-stat">
-        <span className="font-bold text-accent">{PINNED_ROUNDABOUTS_STAT.views} TikTok views</span> · {PINNED_ROUNDABOUTS_STAT.label} · {asOfLabel(PINNED_ROUNDABOUTS_STAT.asOf)}
       </p>
       {views && checkedAt && Object.keys(views).length > 0 && (
         <p className="mt-1 text-xs text-primary-foreground/65" data-testid="tiktok-views-source">Post views from GSM’s TikTok account, most viewed first · {freshnessLabel(checkedAt, Date.now())}</p>
@@ -79,12 +78,12 @@ function TikTokOriginals({ limit, views, checkedAt, Sub }: { limit?: number; vie
         </article>
 
         <ul className="gsm-reel-scroller -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 lg:grid lg:snap-none lg:grid-cols-3 lg:content-start lg:overflow-visible xl:grid-cols-4" aria-label="More GSM TikTok posts">
-          {shown.map((video) => {
+          {ranked.map((video) => {
             const isSelected = video.id === selected.id;
             const count = viewsOf(video.id);
             return (
               <li key={video.id} className="w-[38vw] max-w-[170px] shrink-0 snap-start lg:w-auto lg:max-w-none">
-                <button type="button" onClick={() => { setSelected(video); setLoaded(true); }} aria-current={isSelected ? "true" : undefined} aria-label={`Load TikTok’s player: ${video.title}`} className="group block w-full text-left outline-hidden focus-visible:ring-3 focus-visible:ring-accent">
+                <button type="button" onClick={() => { setChosenId(video.id); setLoaded(true); }} aria-current={isSelected ? "true" : undefined} aria-label={`Load TikTok’s player: ${video.title}`} className="group block w-full text-left outline-hidden focus-visible:ring-3 focus-visible:ring-accent">
                   <span className={`relative block aspect-[9/16] overflow-hidden rounded-xl bg-black ring-2 ${isSelected ? "ring-accent" : "ring-primary-foreground/15 group-hover:ring-accent/60"}`}>
                     <img src={video.coverUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
                     <span className="absolute left-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-tiktok text-tiktok-foreground"><TikTokIcon className="h-3.5 w-3.5" /></span>
@@ -105,7 +104,7 @@ function TikTokOriginals({ limit, views, checkedAt, Sub }: { limit?: number; vie
  * The public video section for Home and Videos: TikTok first, Instagram one tap away.
  * Free previews play on this site; TikTok originals and every third-party player wait for a choice.
  */
-export function GsmVideoShowcase({ headingLevel = "h2", variant = "full", children }: Props) {
+export function GsmVideoShowcase({ headingLevel = "h2", children }: Props) {
   const [platform, setPlatform] = useState<Platform>("tiktok");
   const [now, setNow] = useState(0);
   const { social } = useSiteSettings();
@@ -121,7 +120,7 @@ export function GsmVideoShowcase({ headingLevel = "h2", variant = "full", childr
   const instagramUrl = safeProfileUrl(resolveInstagramUrl(social.instagram), INSTAGRAM_PROFILE_URL);
   const tiktokHandle = tiktokUsername(tiktokUrl);
   const instagramHandle = `@${new URL(instagramUrl).pathname.split("/").filter(Boolean)[0] ?? ""}`;
-  const stats = tiktokStats({ siteHandle: tiktokHandle, followers: counts?.tiktok, likes: videoStats?.likes, social, now });
+  const stats = tiktokStats({ siteHandle: tiktokHandle, followers: counts?.tiktok, likes: videoStats?.likes, now });
   const reels = usableInstagramReels(GSM_INSTAGRAM_REELS);
   const syncedInstagram = counts?.instagram ?? null;
   const instagramFollowers = syncedInstagram?.count ?? resolveInstagramFollowers(social.instagram_followers);
@@ -166,7 +165,7 @@ export function GsmVideoShowcase({ headingLevel = "h2", variant = "full", childr
           {isTikTok ? (
             <>
               {stats.length > 0 && (
-                <dl className="grid grid-cols-3 divide-x divide-primary-foreground/15 rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5" data-testid="tiktok-stats">
+                <dl className="grid grid-cols-2 divide-x divide-primary-foreground/15 rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5" data-testid="tiktok-stats">
                   {stats.map((stat) => (
                     <div key={stat.key} className="min-w-0 px-2 py-4 text-center sm:px-5 sm:py-5" data-stat={stat.key} data-source={stat.source}>
                       <dd className="font-display text-2xl font-black leading-none tracking-tight text-accent sm:text-4xl">{stat.value}</dd>
@@ -183,22 +182,49 @@ export function GsmVideoShowcase({ headingLevel = "h2", variant = "full", childr
               </div>
 
               <div className="mt-10">
-                <p className={eyebrow}><span className="h-px w-8 bg-accent" /> Free previews · play right here</p>
-                <Sub className="mt-3 font-display text-2xl font-black leading-tight tracking-tight sm:text-3xl">Would you <span className="text-accent">stop or go?</span></Sub>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-primary-foreground/75">GSM’s own moving diagrams, hosted on this site. No TikTok login, no sign-up. Swipe for the next one.</p>
-                <div className="mt-6"><GsmPreviewPlayer clips={GSM_PREVIEWS} /></div>
+                <GsmPreviewPlayer
+                  clips={GSM_PREVIEWS}
+                  intro={
+                    <>
+                      <p className={eyebrow}><span className="h-px w-8 bg-accent" /> Free preview · plays right here</p>
+                      <Sub className="mt-3 font-display text-2xl font-black leading-tight tracking-tight sm:text-3xl md:text-4xl">Normal stop or <span className="text-accent">emergency?</span></Sub>
+                      <p className="mt-2 max-w-md text-sm leading-relaxed text-primary-foreground/75">GSM’s own moving diagram, hosted on this site. No TikTok login, no sign-up.</p>
+                    </>
+                  }
+                />
               </div>
 
-              <TikTokOriginals Sub={Sub} {...(variant === "home" ? { limit: 5 } : {})} views={videoStats?.views ?? null} checkedAt={videoStats?.checkedAt ?? null} />
+              <TikTokOriginals Sub={Sub} views={videoStats?.views ?? null} checkedAt={videoStats?.checkedAt ?? null} />
             </>
           ) : (
             <>
-              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-testid="instagram-follow" className={`${cta} gsm-instagram-follow`}><InstagramBrandIcon className="h-5 w-5 shrink-0" /> Follow on Instagram</a>
-              <div className="mt-6">
-                {reels.length > 0
-                  ? <InstagramReelRow reels={reels} profileUrl={instagramUrl} handle={instagramHandle} followers={instagramFollowers} followersSynced={syncedInstagram !== null} {...(syncedInstagram ? { followersCheckedAt: syncedInstagram.checkedAt } : {})} />
-                  : <p className="text-primary-foreground/80">Browse GSM’s latest posts and Reels on Instagram.</p>}
-              </div>
+              {reels.length > 0 ? (
+                <>
+                  <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-testid="instagram-follow" className={`${cta} gsm-instagram-follow`}><InstagramBrandIcon className="h-5 w-5 shrink-0" /> Follow on Instagram</a>
+                  <div className="mt-6">
+                    <InstagramReelRow reels={reels} profileUrl={instagramUrl} handle={instagramHandle} followers={instagramFollowers} followersSynced={syncedInstagram !== null} {...(syncedInstagram ? { followersCheckedAt: syncedInstagram.checkedAt } : {})} />
+                  </div>
+                </>
+              ) : (
+                <div className="mx-auto grid max-w-xl justify-items-center gap-4 rounded-3xl border border-primary-foreground/15 bg-primary-foreground/5 px-5 py-8 text-center sm:px-8 sm:py-10" data-testid="instagram-profile-card">
+                  <img src={gsmBadge.url} width={512} height={512} loading="lazy" alt="" className="h-24 w-24 rounded-full object-contain ring-2 ring-accent" />
+                  <div className="min-w-0 max-w-full">
+                    <p className="truncate font-display text-2xl font-black tracking-tight">{instagramHandle}</p>
+                    <p className="mt-1 text-sm text-primary-foreground/70">George’s School of Motoring on Instagram</p>
+                    {instagramFollowers !== undefined && (
+                      <p className="mt-3 flex flex-wrap items-baseline justify-center gap-x-1.5" data-testid="instagram-followers" data-source={syncedInstagram ? "synced" : "manual"}>
+                        <span className="text-lg font-bold text-accent">{formatExact(instagramFollowers)}</span>
+                        <span className="text-sm text-primary-foreground/75">followers</span>
+                        {syncedInstagram
+                          ? now > 0 && <span className="text-xs text-primary-foreground/60">· {freshnessLabel(syncedInstagram.checkedAt, now)}</span>
+                          : <span className="text-xs text-primary-foreground/60" data-testid="instagram-followers-manual">· manual update</span>}
+                      </p>
+                    )}
+                  </div>
+                  <p className="max-w-sm text-sm leading-relaxed text-primary-foreground/75">GSM’s latest posts and Reels are on its Instagram profile.</p>
+                  <a href={instagramUrl} target="_blank" rel="noopener noreferrer" data-testid="instagram-follow" className={`${cta} gsm-instagram-follow`}><InstagramBrandIcon className="h-5 w-5 shrink-0" /> Follow on Instagram</a>
+                </div>
+              )}
             </>
           )}
         </div>

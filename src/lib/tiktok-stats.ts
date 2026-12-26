@@ -1,20 +1,18 @@
 /**
  * TikTok figures for the public showcase. Pure rules only.
- * Three different things that are never merged: account figures (followers, likes),
- * paid subscribers (owner-entered: TikTok's API does not provide it) and per-post TikTok views.
+ * Account figures (followers and likes only) and per-post TikTok views are never merged.
+ * The website shows no paid-subscriber figure anywhere (owner decision, 26 Dec 2026).
  */
 import { isValidInstagramFollowers as isCount } from "./instagram";
 import { DIRECT_REFRESH_MS, DIRECT_RETRY_MAX_MS, freshnessLabel, type DirectSyncError, type PublicFollowerCount } from "./social-followers";
+import { isShownGsmVideoId } from "./gsm-videos";
 import { TIKTOK_HANDLE } from "./tiktok";
 
 /** The owner's own subscription link, exactly as supplied. */
 export const TIKTOK_SUBSCRIBE_URL = "https://vm.tiktok.com/ZN9me6qKUdmYa-GBLdn/";
 
 /** Figures read from the owner's screenshots of @gsm.drivingschool. Shown as rounded there, so kept as shown. */
-export const TIKTOK_SNAPSHOT = { asOf: "2026-12-25", followers: "13.6K", likes: "63.5K", paidSubscribers: 3 } as const;
-
-/** A dated account-level figure. It is not tied to a post id because the cover could not be matched with certainty. */
-export const PINNED_ROUNDABOUTS_STAT = { label: "Pinned roundabouts video", views: "375.8K", asOf: "2026-12-25" } as const;
+export const TIKTOK_SNAPSHOT = { asOf: "2026-12-25", followers: "13.6K", likes: "63.5K" } as const;
 
 export const TIKTOK_VIDEO_SYNC_KEY = "tiktok_video_sync";
 
@@ -34,24 +32,16 @@ export function asOfLabel(date: string): string {
   return isDateOnly(date) ? `As of ${dayMonthYear.format(new Date(`${date}T00:00:00Z`))}` : "";
 }
 
-/** The owner's saved number and date when both are valid; otherwise the dated screenshot figure. */
-export function resolvePaidSubscribers(saved: { tiktok_paid_subscribers?: unknown; tiktok_paid_subscribers_date?: unknown }): { count: number; asOf: string } {
-  const count = saved.tiktok_paid_subscribers;
-  const date = saved.tiktok_paid_subscribers_date;
-  return isCount(count) && isDateOnly(date) ? { count, asOf: date } : { count: TIKTOK_SNAPSHOT.paidSubscribers, asOf: TIKTOK_SNAPSHOT.asOf };
-}
-
-export type TikTokStat = { key: "followers" | "likes" | "paid-subscribers"; label: string; value: string; note: string; source: "checked" | "snapshot" | "owner" };
+export type TikTokStat = { key: "followers" | "likes"; label: string; value: string; note: string; source: "checked" | "snapshot" };
 
 /**
- * The stats row. A number confirmed from the verified account always replaces the screenshot figure,
+ * The stats row: followers and likes, nothing else. A number confirmed from the verified account always replaces the screenshot figure,
  * whether higher or lower. Any other handle gets no figures at all.
  */
 export function tiktokStats(input: {
   siteHandle: string | null;
   followers: PublicFollowerCount | null | undefined;
   likes: PublicFollowerCount | null | undefined;
-  social: { tiktok_paid_subscribers?: unknown; tiktok_paid_subscribers_date?: unknown };
   now: number;
 }): TikTokStat[] {
   if (input.siteHandle !== TIKTOK_HANDLE) return [];
@@ -60,11 +50,9 @@ export function tiktokStats(input: {
     live
       ? { key, label, value: exact.format(live.count), note: freshnessLabel(live.checkedAt, input.now), source: "checked" }
       : { key, label, value: snapshot, note: snapshotNote, source: "snapshot" };
-  const paid = resolvePaidSubscribers(input.social);
   return [
     account("followers", "Followers", input.followers, TIKTOK_SNAPSHOT.followers),
     account("likes", "Likes", input.likes, TIKTOK_SNAPSHOT.likes),
-    { key: "paid-subscribers", label: "Paid subscribers", value: exact.format(paid.count), note: asOfLabel(paid.asOf), source: "owner" },
   ];
 }
 
@@ -165,10 +153,10 @@ export async function runTikTokVideoSync(store: TikTokVideoSyncStore, fetcher: (
 
 export type TikTokVideoStats = { likes: PublicFollowerCount | null; views: Record<string, number>; checkedAt: string };
 
-/** Figures only for the verified account, and only while the site links to that same profile. */
+/** Figures only for the verified account, only while the site links to that same profile, and only for posts the website shows. */
 export function publicTikTokVideoStats(state: TikTokVideoSyncState | null, siteUsername: string | null): TikTokVideoStats | null {
   if (!state || !state.synced_at || state.username !== TIKTOK_HANDLE || siteUsername !== TIKTOK_HANDLE) return null;
-  return { likes: state.likes === null ? null : { count: state.likes, checkedAt: state.synced_at }, views: state.views, checkedAt: state.synced_at };
+  return { likes: state.likes === null ? null : { count: state.likes, checkedAt: state.synced_at }, views: Object.fromEntries(Object.entries(state.views).filter(([id]) => isShownGsmVideoId(id))), checkedAt: state.synced_at };
 }
 
 /** Most-viewed first when real figures exist; posts without a figure keep their curated order after them. */

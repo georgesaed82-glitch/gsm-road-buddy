@@ -1,14 +1,9 @@
 import cover01 from "@/assets/videos/gsm-tiktok-video-01-cover.jpg.asset.json";
-import cover02 from "@/assets/videos/gsm-tiktok-video-02-cover.jpg.asset.json";
 import cover03 from "@/assets/videos/gsm-tiktok-video-03-cover.jpg.asset.json";
 import cover04 from "@/assets/videos/gsm-tiktok-video-04-cover.jpg.asset.json";
 import cover05 from "@/assets/videos/gsm-tiktok-video-05-cover.jpg.asset.json";
-import cover06 from "@/assets/videos/gsm-tiktok-video-06-cover.jpg.asset.json";
 import cover07 from "@/assets/videos/gsm-tiktok-video-07-cover.jpg.asset.json";
-import cover08 from "@/assets/videos/gsm-tiktok-video-08-cover.jpg.asset.json";
-import cover09 from "@/assets/videos/gsm-tiktok-video-09-cover.jpg.asset.json";
 import cover10 from "@/assets/videos/gsm-tiktok-video-10-cover.jpg.asset.json";
-import featuredCover from "@/assets/videos/gsm-tiktok-roundabouts-made-simple-cover.jpg.asset.json";
 
 export type GsmVideo = {
   id: string;
@@ -24,32 +19,34 @@ const video = (id: string, title: string, coverUrl: string): GsmVideo => ({
   coverUrl,
 });
 
-export const GSM_VIDEOS: GsmVideo[] = [
+/**
+ * Posts the owner has hidden from the website (26 Dec 2026). They stay on TikTok and their cover files stay
+ * in src/assets/videos, but they are never listed, ranked, queried or given a view figure here:
+ * Roundabouts Made Simple, Roundabout lane corridors, Roundabout traffic lights, Big spiral roundabout
+ * and Orthodox roundabouts. Do not show them again without the owner asking.
+ */
+export const HIDDEN_GSM_VIDEO_IDS: readonly string[] = [
+  "7718702863530069270",
+  "7703298255622442263",
+  "7704619639757720835",
+  "7703636896378932502",
+  "7704971798529592598",
+];
+
+const CURATED: GsmVideo[] = [
   video("7706319824313535766", "Police approaching: hold your lane?", cover01.url),
-  video("7703298255622442263", "Roundabout lane corridors", cover02.url),
   video("7698796083597626646", "Mirror system", cover03.url),
   video("7703251831257828631", "21-tonne lorry: wait or go?", cover04.url),
   video("7705516166466391318", "Big lorry: join or wait?", cover05.url),
-  video("7704619639757720835", "Roundabout traffic lights", cover06.url),
   video("7702581345331023126", "Red light, blue lights", cover07.url),
-  video("7703636896378932502", "Big spiral roundabout", cover08.url),
-  video("7704971798529592598", "Orthodox roundabouts: follow the curve", cover09.url),
   video("7696773192702053654", "Speed limit: pass or fail?", cover10.url),
 ];
 
-/**
- * Featured on the homepage and first on the Videos page, with the post's own TikTok cover.
- * It is an extra video: the ten gallery videos above stay exactly as they are.
- */
-export const FEATURED_GSM_VIDEO_ID = "7718702863530069270";
-export const FEATURED_GSM_VIDEO: GsmVideo = video(
-  FEATURED_GSM_VIDEO_ID,
-  "Roundabouts Made Simple — 1st, 2nd & 3rd Exit",
-  featuredCover.url,
-);
+/** The TikTok originals shown on the website, each exactly once, in the owner's order. */
+export const GSM_VIDEOS: GsmVideo[] = CURATED.filter((v, i, all) => !HIDDEN_GSM_VIDEO_IDS.includes(v.id) && all.findIndex((x) => x.id === v.id) === i);
 
-/** The ten gallery videos; the featured video is never one of them, so no card is shown twice. */
-export const GALLERY_GSM_VIDEOS: GsmVideo[] = GSM_VIDEOS.filter((v) => v.id !== FEATURED_GSM_VIDEO_ID);
+/** True only for a post the website currently shows. */
+export const isShownGsmVideoId = (id: string) => GSM_VIDEOS.some((v) => v.id === id);
 
 export function getTikTokPlayerUrl(videoId: string) {
   const params = new URLSearchParams({
