@@ -3,9 +3,9 @@
  * Homepage structure check for the CURRENT public web homepage.
  *
  * The public site only renders the CMS "hero" and "cta" sections; the car hero
- * is followed by Get in touch, then the feature strip, Local areas, the GSM Buddy note, and near the bottom the
- * follow cards, total followers counter and three videos (#videos). Expected visual order (by anchor id):
- *   top → get-in-touch → local-areas → gsm-buddy → videos
+ * intro’s green Get in touch button is followed directly by the follow cards, counter and three videos
+ * (#videos), then Get in touch, the feature strip, Local areas and the GSM Buddy note. Expected visual order (by anchor id):
+ *   top → videos → get-in-touch → local-areas → gsm-buddy
  * It also asserts removed public promotions (theory practice, app download,
  * GSM Plus portal) stay absent, and that no horizontal overflow occurs.
  *
@@ -21,7 +21,7 @@ const VIEWPORTS = [
   ["tablet-820", 820, 1180],
   ["desktop-1440", 1440, 900],
 ] as const;
-const EXPECTED_ORDER = ["top", "get-in-touch", "local-areas", "gsm-buddy", "videos"];
+const EXPECTED_ORDER = ["top", "videos", "get-in-touch", "local-areas", "gsm-buddy"];
 const REMOVED_IDS = ["training", "portal", "install-app", "gsm-plus-explainer"];
 const REMOVED_TEXT = [/free theory practice/i, /download (the )?(gsm )?app/i, /gsm plus\+? learner portal/i];
 
@@ -42,6 +42,10 @@ async function readHomepageStructure(page: Page) {
             present: removed.filter((id) => document.getElementById(id)),
             text: document.body.innerText,
             overflow: document.documentElement.scrollWidth - window.innerWidth,
+            socialDirectlyAfterHero: document.getElementById("top")?.nextElementSibling?.id === "videos",
+            socialSections: document.querySelectorAll('[data-testid="gsm-social-cards"]').length,
+            milestoneRows: document.querySelectorAll('[data-testid="total-followers-milestones"]').length,
+            duplicateAnchors: order.filter((id) => document.querySelectorAll(`[id="${id}"]`).length > 1),
           };
         },
         { order: EXPECTED_ORDER, removed: REMOVED_IDS },
@@ -74,6 +78,10 @@ async function main() {
     }
     r.present.forEach((id) => errs.push(`removed section #${id} is rendered`));
     REMOVED_TEXT.forEach((re) => re.test(r.text) && errs.push(`removed promotion text ${re} found`));
+    if (!r.socialDirectlyAfterHero) errs.push("Follow GSM is not directly after the hero intro");
+    if (r.socialSections !== 1) errs.push(`expected one Follow GSM section, found ${r.socialSections}`);
+    if (r.milestoneRows !== 0) errs.push("removed follower milestone badges are rendered");
+    r.duplicateAnchors.forEach((id) => errs.push(`duplicate #${id}`));
     if (r.overflow > 1) errs.push(`horizontal overflow ${r.overflow}px`);
     console.log(`[${label}] ${errs.length ? "FAIL\n  - " + errs.join("\n  - ") : "ok"}`);
     if (errs.length) failures.push(label);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { COUNT_UP_MS, countUpStart, countUpValue, followerMilestones, type TotalFollowers } from "@/lib/social-cards";
+import { COUNT_UP_MS, countUpStart, countUpValue, type TotalFollowers } from "@/lib/social-cards";
 
 const exact = new Intl.NumberFormat("en-GB");
 
@@ -51,7 +51,6 @@ export function TotalFollowersCounter({ total }: { total: TotalFollowers }) {
     };
   }, []);
 
-  const milestones = followerMilestones(total.total);
   // Keep the final number of digits throughout, so the wheels do not jump sideways while counting up.
   const digits = String(shown).padStart(String(total.total).length, "0");
   const cells = digits.split("").flatMap((digit, index) => {
@@ -74,18 +73,8 @@ export function TotalFollowersCounter({ total }: { total: TotalFollowers }) {
           </span>
         ))}
       </div>
-      {milestones.length > 0 && (
-        <ol aria-hidden="true" className="mt-2 flex flex-wrap justify-center gap-1" data-testid="total-followers-milestones">
-          {milestones.map((step) => (
-            <li key={step} data-passed={shown >= step}
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ring-1 transition-colors duration-300 ${shown >= step ? "bg-accent text-accent-foreground ring-accent" : "text-primary-foreground/50 ring-primary-foreground/25"}`}>
-              {exact.format(step)}
-            </li>
-          ))}
-        </ol>
-      )}
       <p className="mt-2 text-[11px] leading-snug text-primary-foreground/75" data-testid="total-followers-note">
-        Instagram {exact.format(total.instagram)} + TikTok {exact.format(total.tiktok)}. A combined count across both accounts, not unique people{total.approximate ? "; approximate, as it includes a rounded owner-reported figure" : ""}.
+        Combined Instagram + TikTok followers · {total.approximate ? "approximate" : "not unique people"}
       </p>
     </div>
   );

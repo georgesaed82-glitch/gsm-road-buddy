@@ -178,7 +178,7 @@ function Home() {
   const scrollAnchors: SectionAnchor[] = sections
     .flatMap((s) =>
       s.section_type === "hero"
-        ? [SECTION_META.hero, ...(ctaSection ? [SECTION_META.cta] : []), { id: "local-areas", label: "Areas" }, { id: "videos", label: "Driving videos" }]
+        ? [SECTION_META.hero, { id: "videos", label: "Driving videos" }, ...(ctaSection ? [SECTION_META.cta] : []), { id: "local-areas", label: "Areas" }]
         : s.section_type === "cta" && hasHero ? [] : [SECTION_META[s.section_type]],
     )
     .filter((a): a is SectionAnchor => !!a);
@@ -209,7 +209,11 @@ function Home() {
             return (
               <div key={key}>
                 {wrap(<HeroSection s={s} />)}
-                {/* Contact comes straight after the car, before the teaching, area and pricing content. */}
+                {/* Follow GSM comes directly after the hero intro's green Get in touch button. */}
+                <div id="videos" className="scroll-mt-(--gsm-anchor-offset)">
+                  <VideoTipsSection />
+                </div>
+                {/* Preserve the remaining contact, teaching, areas and Buddy content in order. */}
                 {ctaSection && (
                   <div id="get-in-touch" className="scroll-mt-(--gsm-anchor-offset)">
                     <CtaSection s={ctaSection} />
@@ -220,10 +224,6 @@ function Home() {
                   <LocalAreasSection />
                 </div>
                 <BuddyNote />
-                {/* Near the bottom, after the car and lesson content: compact follow cards, total counter, three videos. */}
-                <div id="videos" className="scroll-mt-(--gsm-anchor-offset)">
-                  <VideoTipsSection />
-                </div>
               </div>
             );
           case "gsm-plus-explainer":

@@ -16,7 +16,7 @@ type CardStat = Pick<SocialCardStat, "label" | "value" | "note"> & { key: string
 type Card = { platform: SocialPlatform; name: string; handle: string; url: string; icon: ReactNode; stats: CardStat[]; tone: string };
 
 /**
- * Home's social section, near the bottom of the page: two compact follow cards in each platform's own colours
+ * Shared Home and Videos social section: two compact follow cards in each platform's own colours
  * (Instagram gradient first, black TikTok second), each with two stat cells, then the "Total followers"
  * counter and the Subscribe link. TikTok: Followers and Likes. Instagram: Followers and the owner-provided
  * Reels interactions snapshot, never mislabelled as likes.

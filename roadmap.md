@@ -131,3 +131,8 @@
 - [x] Same social cards and Total followers counter on Videos, under the six-video grid.
 - [x] Counter counts up once from 1,000 through 5,000 / 10,000 / 15,000 / 20,000 to the real total in about 2.6 s; reduced motion shows the total at once.
 - [x] 173 tests, typecheck, homepage order check (320/390/820/1440) and Home + Videos checks at 320/390/1280 pass. TikTok playback itself still unconfirmed here; not published.
+
+# Narrow layout swap (26 Dec 2026, 23:53)
+- [x] Move entire Follow GSM directly after the hero intro button; keep remaining sections in order.
+- [x] Remove shared counter milestone badges and shorten caption, preserving animation/data.
+- [x] Home/Videos 320/390/1280 checks pass: order/adjacency, cards/links, exact six and top three, grids, no overflow/duplicates, 2.6-second count-up, reduced motion and re-entry. 173 regression tests and build pass. Save without publishing.

@@ -82,13 +82,6 @@ export function countUpValue(progress: number, total: number): number {
   const start = countUpStart(total);
   return Math.min(total, Math.floor(start + (total - start) * (1 - Math.pow(1 - p, 2))));
 }
-/** Round 5,000 steps the count-up passes on its way (5,000, 10,000, …), strictly below the total. */
-export function followerMilestones(total: number): number[] {
-  const steps: number[] = [];
-  for (let step = 5_000; step < total && steps.length < 6; step += 5_000) steps.push(step);
-  return steps;
-}
-
 export type ProfileViewsSnapshot = { count: number; from: string; to: string };
 export const profileViewsKeys = (platform: SocialPlatform) => ({
   count: `${platform}_profile_views`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countUpStart, countUpValue, followerMilestones, INSTAGRAM_LIKES_UNAVAILABLE, INSTAGRAM_REELS_INTERACTIONS, followersStat, totalFollowers, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
+import { countUpStart, countUpValue, INSTAGRAM_LIKES_UNAVAILABLE, INSTAGRAM_REELS_INTERACTIONS, followersStat, totalFollowers, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
 
 const NOW = Date.parse("2026-12-26T12:00:00Z");
 
@@ -109,8 +109,12 @@ describe("Total followers count-up", () => {
     expect(countUpValue(7, total)).toBe(total);
   });
   it("passes 5,000, 10,000, 15,000 and 20,000 on the way, and nothing above the total", () => {
-    expect(followerMilestones(total)).toEqual([5000, 10000, 15000, 20000]);
-    expect(followerMilestones(20000)).toEqual([5000, 10000, 15000]);
+    const values = Array.from({ length: 201 }, (_, i) => countUpValue(i / 200, total));
+    for (const step of [5000, 10000, 15000, 20000]) {
+      expect(values.some((value) => value < step)).toBe(true);
+      expect(values.some((value) => value >= step)).toBe(true);
+    }
+    expect(Math.max(...values)).toBe(total);
   });
   it("starts from zero for a small total", () => {
     expect(countUpValue(0, 800)).toBe(0);
