@@ -69,6 +69,26 @@ export function totalFollowers(instagram: SocialCardStat | null, tiktok: SocialC
   return { total: instagram.count + tiktok.count, approximate: instagram.approximate === true || tiktok.approximate === true, instagram: instagram.count, tiktok: tiktok.count };
 }
 
+/** Where the counter starts its one count-up: 1,000, or zero for a total that small. */
+export const COUNT_UP_MS = 2600;
+export const countUpStart = (total: number) => (total > 2_000 ? 1_000 : 0);
+/**
+ * The number shown at `progress` (0 to 1) of the count-up: it only ever rises, eases gently so the thousands
+ * are readable on the way, and lands exactly on the real total.
+ */
+export function countUpValue(progress: number, total: number): number {
+  const p = Math.min(1, Math.max(0, progress));
+  if (p >= 1) return total;
+  const start = countUpStart(total);
+  return Math.min(total, Math.floor(start + (total - start) * (1 - Math.pow(1 - p, 2))));
+}
+/** Round 5,000 steps the count-up passes on its way (5,000, 10,000, …), strictly below the total. */
+export function followerMilestones(total: number): number[] {
+  const steps: number[] = [];
+  for (let step = 5_000; step < total && steps.length < 6; step += 5_000) steps.push(step);
+  return steps;
+}
+
 export type ProfileViewsSnapshot = { count: number; from: string; to: string };
 export const profileViewsKeys = (platform: SocialPlatform) => ({
   count: `${platform}_profile_views`,

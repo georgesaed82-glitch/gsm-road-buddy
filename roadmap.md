@@ -125,3 +125,9 @@
 - [x] Instagram 10.1K followers / 30K Reels interactions, owner snapshot; prominent classic icon, dated editable followers and automatic total recalculation.
 - [x] 170 tests and build pass; 320/390/1280 layout, selection, counter arithmetic, root/top, no-overflow and sixth-player fallback/Stop checks pass. Reduced-motion and normal counter checks pass.
 - [x] Tried all six actual official embeds: TikTok returned errors/app prompts, so playback remains unconfirmed; exact links retained. No real iPhone check or signed-in admin save test. Save without publishing.
+
+# Consolidated finish (26 Dec 2026, 23:46)
+- [x] Home order: car hero → Get in touch → teaching strip, areas and pricing links → GSM Buddy → social cards, counter and three videos.
+- [x] Same social cards and Total followers counter on Videos, under the six-video grid.
+- [x] Counter counts up once from 1,000 through 5,000 / 10,000 / 15,000 / 20,000 to the real total in about 2.6 s; reduced motion shows the total at once.
+- [x] 173 tests, typecheck, homepage order check (320/390/820/1440) and Home + Videos checks at 320/390/1280 pass. TikTok playback itself still unconfirmed here; not published.

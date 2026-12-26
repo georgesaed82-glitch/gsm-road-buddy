@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INSTAGRAM_LIKES_UNAVAILABLE, INSTAGRAM_REELS_INTERACTIONS, followersStat, totalFollowers, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
+import { countUpStart, countUpValue, followerMilestones, INSTAGRAM_LIKES_UNAVAILABLE, INSTAGRAM_REELS_INTERACTIONS, followersStat, totalFollowers, periodLabel, profileViewsStat, readProfileViews } from "./social-cards";
 
 const NOW = Date.parse("2026-12-26T12:00:00Z");
 
@@ -90,5 +90,30 @@ describe("Instagram screenshot interaction metric", () => {
     const instagram = followersStat("instagram", { siteHandle: "gsm_driving_school_", checked: null, manual: 10200, manualAt: "2026-12-26T23:30:00Z", now: NOW });
     const tiktok = followersStat("tiktok", { siteHandle: "gsm.drivingschool", checked: { count: 13750, checkedAt: "2026-12-26T23:41:50Z" }, now: NOW });
     expect(totalFollowers(instagram, tiktok)).toEqual({ total: 23950, approximate: true, instagram: 10200, tiktok: 13750 });
+  });
+});
+
+describe("Total followers count-up", () => {
+  const total = 23850;
+  it("starts at 1,000, only ever rises and stops exactly on the real total", () => {
+    expect(countUpValue(0, total)).toBe(1000);
+    expect(countUpStart(total)).toBe(1000);
+    let previous = 0;
+    for (let i = 0; i <= 200; i++) {
+      const value = countUpValue(i / 200, total);
+      expect(value).toBeGreaterThanOrEqual(previous);
+      expect(value).toBeLessThanOrEqual(total);
+      previous = value;
+    }
+    expect(countUpValue(1, total)).toBe(total);
+    expect(countUpValue(7, total)).toBe(total);
+  });
+  it("passes 5,000, 10,000, 15,000 and 20,000 on the way, and nothing above the total", () => {
+    expect(followerMilestones(total)).toEqual([5000, 10000, 15000, 20000]);
+    expect(followerMilestones(20000)).toEqual([5000, 10000, 15000]);
+  });
+  it("starts from zero for a small total", () => {
+    expect(countUpValue(0, 800)).toBe(0);
+    expect(countUpValue(1, 800)).toBe(800);
   });
 });

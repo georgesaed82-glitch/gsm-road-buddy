@@ -1,46 +1,57 @@
 import { useEffect, useRef, useState } from "react";
-import type { TotalFollowers } from "@/lib/social-cards";
+import { COUNT_UP_MS, countUpStart, countUpValue, followerMilestones, type TotalFollowers } from "@/lib/social-cards";
 
 const exact = new Intl.NumberFormat("en-GB");
 
 /**
- * Odometer-style "Total followers": Instagram followers plus TikTok followers. It may count up once when it
- * first scrolls into view (not for visitors who prefer reduced motion), then rests on the real total and
- * changes only when the underlying figures are refreshed. It never ticks by itself.
+ * Odometer-style "Total followers": Instagram followers plus TikTok followers. The first time it scrolls into
+ * view on a page visit it counts up once, from 1,000 through each 5,000 step to the real total (never down, and
+ * not at all for visitors who prefer reduced motion). After that it rests on the real total and changes only
+ * when the underlying figures are refreshed. It never ticks by itself.
  */
 export function TotalFollowersCounter({ total }: { total: TotalFollowers }) {
   const box = useRef<HTMLDivElement>(null);
-  const phase = useRef<"waiting" | "running" | "done">("waiting");
   const target = useRef(total.total);
+  const [phase, setPhase] = useState<"waiting" | "running" | "done">("done");
   const [shown, setShown] = useState(total.total);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
 
   useEffect(() => {
     target.current = total.total;
-    if (phase.current !== "running") setShown(total.total);
+    setShown((current) => (phaseRef.current === "done" ? total.total : current));
   }, [total.total]);
 
   useEffect(() => {
     const node = box.current;
-    if (!node) return;
+    if (!node || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
+    // Hold the starting figure until the counter is seen, so the first thing a visitor watches is the climb.
+    setPhase("waiting");
+    setShown(countUpStart(target.current));
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting || phase.current !== "waiting") return;
+      if (!entry?.isIntersecting) return;
       observer.disconnect();
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { phase.current = "done"; return; }
-      phase.current = "running";
+      setPhase("running");
       const started = performance.now();
       const step = (time: number) => {
-        const progress = Math.min(1, (time - started) / 1400);
-        setShown(Math.round(target.current * (1 - Math.pow(1 - progress, 3))));
+        const progress = Math.min(1, (time - started) / COUNT_UP_MS);
+        setShown(countUpValue(progress, target.current));
         if (progress < 1) frame = requestAnimationFrame(step);
-        else phase.current = "done";
+        else setPhase("done");
       };
       frame = requestAnimationFrame(step);
     }, { threshold: 0.5 });
     observer.observe(node);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      setPhase("done");
+      setShown(target.current);
+    };
   }, []);
 
+  const milestones = followerMilestones(total.total);
   // Keep the final number of digits throughout, so the wheels do not jump sideways while counting up.
   const digits = String(shown).padStart(String(total.total).length, "0");
   const cells = digits.split("").flatMap((digit, index) => {
@@ -49,7 +60,7 @@ export function TotalFollowersCounter({ total }: { total: TotalFollowers }) {
   });
 
   return (
-    <div ref={box} data-testid="total-followers" data-total={total.total} data-approximate={total.approximate}
+    <div ref={box} data-testid="total-followers" data-total={total.total} data-approximate={total.approximate} data-phase={phase} data-shown={shown}
       className="mx-auto mt-4 max-w-[420px] rounded-2xl border border-accent/50 bg-[var(--brand-dark)] px-3 py-3 text-center shadow-md">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground" data-testid="total-followers-label">Total followers</p>
       <p className="sr-only">{total.approximate ? "About " : ""}{exact.format(total.total)}: Instagram and TikTok followers added together.</p>
@@ -63,6 +74,16 @@ export function TotalFollowersCounter({ total }: { total: TotalFollowers }) {
           </span>
         ))}
       </div>
+      {milestones.length > 0 && (
+        <ol aria-hidden="true" className="mt-2 flex flex-wrap justify-center gap-1" data-testid="total-followers-milestones">
+          {milestones.map((step) => (
+            <li key={step} data-passed={shown >= step}
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ring-1 transition-colors duration-300 ${shown >= step ? "bg-accent text-accent-foreground ring-accent" : "text-primary-foreground/50 ring-primary-foreground/25"}`}>
+              {exact.format(step)}
+            </li>
+          ))}
+        </ol>
+      )}
       <p className="mt-2 text-[11px] leading-snug text-primary-foreground/75" data-testid="total-followers-note">
         Instagram {exact.format(total.instagram)} + TikTok {exact.format(total.tiktok)}. A combined count across both accounts, not unique people{total.approximate ? "; approximate, as it includes a rounded owner-reported figure" : ""}.
       </p>

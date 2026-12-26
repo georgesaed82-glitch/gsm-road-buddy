@@ -9,6 +9,7 @@ import {
   Target,
 } from "lucide-react";
 import { GsmVideoShowcase } from "@/components/GsmVideoShowcase";
+import { SocialProfileCards } from "@/components/SocialProfileCards";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -61,8 +62,9 @@ function VideosPage() {
 
   return (
     <div className="bg-background">
-      {/* Six full TikTok originals in a 3 by 2 grid, then the Instagram and TikTok links. */}
+      {/* Six full TikTok originals, two across and three down, then the same follow cards and counter as Home. */}
       <GsmVideoShowcase headingLevel="h1" />
+      <SocialProfileCards />
 
       {/* Lessons */}
       <section className="border-y border-border bg-card/50">

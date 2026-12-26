@@ -161,6 +161,8 @@ function Home() {
     Partial<HomeSectionRow> & { section_type: string; section_key: string; sort_order: number }
   > = data && data.length > 0 ? data : DEFAULT_SECTIONS;
   const sections = allSections.filter((s) => KEEP_ON_WEB.has(s.section_type));
+  const hasHero = sections.some((s) => s.section_type === "hero");
+  const ctaSection = sections.find((s) => s.section_type === "cta");
 
   const SECTION_META: Record<string, { id: string; label: string }> = {
     hero: { id: "top", label: "Top" },
@@ -176,8 +178,8 @@ function Home() {
   const scrollAnchors: SectionAnchor[] = sections
     .flatMap((s) =>
       s.section_type === "hero"
-        ? [SECTION_META.hero, { id: "local-areas", label: "Areas" }, { id: "videos", label: "Driving videos" }]
-        : [SECTION_META[s.section_type]],
+        ? [SECTION_META.hero, ...(ctaSection ? [SECTION_META.cta] : []), { id: "local-areas", label: "Areas" }, { id: "videos", label: "Driving videos" }]
+        : s.section_type === "cta" && hasHero ? [] : [SECTION_META[s.section_type]],
     )
     .filter((a): a is SectionAnchor => !!a);
   // Route chips take users to the correct dedicated pages.
@@ -207,6 +209,13 @@ function Home() {
             return (
               <div key={key}>
                 {wrap(<HeroSection s={s} />)}
+                {/* Contact comes straight after the car, before the teaching, area and pricing content. */}
+                {ctaSection && (
+                  <div id="get-in-touch" className="scroll-mt-(--gsm-anchor-offset)">
+                    <CtaSection s={ctaSection} />
+                  </div>
+                )}
+                <FeatureStrip />
                 <div id="local-areas" className="scroll-mt-(--gsm-anchor-offset)">
                   <LocalAreasSection />
                 </div>
@@ -238,7 +247,8 @@ function Home() {
           case "portal":
             return wrap(<PortalSection s={s} />);
           case "cta":
-            return wrap(<CtaSection s={s} />);
+            // Already shown directly under the hero when there is one.
+            return hasHero ? null : wrap(<CtaSection s={s} />);
           case "custom":
             return wrap(<CustomSection s={s} />);
           default:
@@ -343,7 +353,6 @@ function HeroSection({ s }: SectionProps) {
         </div>
         </div>
       </div>
-      <FeatureStrip />
     </section>
   );
 }
