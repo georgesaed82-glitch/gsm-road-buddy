@@ -61,3 +61,9 @@
 - [x] Add compact full Areas links, preserve W8 then W11 and update global schema description.
 - [x] Align existing assistant published rates, areas, hours and enquiry-only guardrails.
 - [x] Run focused tests and local phone/page checks, save without publishing.
+
+# Shared wide banner badge
+
+- [x] Replace the baked-in seal with the approved badge in one shared composition for headers and menus.
+- [x] Audit article publisher/default logos and crawler/icon paths without changing settings or article covers.
+- [x] Check desktop/phone rendering, tests and build; commit without publishing.

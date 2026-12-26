@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Markdown } from "@/components/Markdown";
 import { getPostBySlug, listPublishedPosts, type BlogPostRow } from "@/lib/blog.functions";
+import gsmLogo from "@/assets/gsm-purple-badge.png.asset.json";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params, context }) => {
@@ -43,6 +44,17 @@ export const Route = createFileRoute("/blog/$slug")({
             author: post.author_name || undefined,
             datePublished: post.published_at || undefined,
             image: post.cover_image_url || undefined,
+            publisher: {
+              "@type": "Organization",
+              "@id": "https://www.gsmdrivingschool.com/#school",
+              name: "GSM Driving School",
+              logo: {
+                "@type": "ImageObject",
+                url: `https://www.gsmdrivingschool.com${gsmLogo.url}`,
+                width: 512,
+                height: 512,
+              },
+            },
           }),
         },
       ],

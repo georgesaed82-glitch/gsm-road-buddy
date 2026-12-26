@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   Menu as MenuIcon,
@@ -33,6 +33,7 @@ import { BottomTabBar } from "@/components/BottomTabBar";
 import { TIKTOK_PROFILE_URL, resolveTiktokUrl } from "@/lib/tiktok";
 import { INSTAGRAM_PROFILE_URL, resolveInstagramUrl } from "@/lib/instagram";
 import brandArt from "@/assets/gsm-homepage-banner-purple.webp.asset.json";
+import gsmBadge from "@/assets/gsm-purple-badge.png.asset.json";
 
 type NavItem = {
   to: string;
@@ -59,6 +60,27 @@ const PRIMARY_NAV: NavItem[] = [
 
 const BLOG_ITEM: NavItem = { to: "/blog", label: "Blog", icon: Newspaper, desc: "News & tips" };
 
+/** Both images share the original artwork coordinates, so every crop stays aligned. */
+function BrandBannerArt({ wide = false }: { wide?: boolean }) {
+  const clipId = useId();
+  return (
+    <span className={`relative block aspect-[3.3/1] w-full overflow-hidden ${wide ? "lg:aspect-auto lg:h-[158px]" : ""}`}>
+      <svg
+        role="img"
+        aria-label="GSM Driving School, West London, Est. 2005 — emblem, wordmark and learner car"
+        viewBox="0 0 1672 941"
+        width="1672"
+        height="941"
+        className={`absolute left-[-32%] top-[51%] h-auto w-[150%] max-w-none -translate-y-[51%] ${wide ? "lg:left-0 lg:w-full" : ""}`}
+      >
+        <defs><clipPath id={clipId}><circle cx="488" cy="483" r="93" /></clipPath></defs>
+        <image href={brandArt.url} width="1672" height="941" />
+        <image href={gsmBadge.url} x="395" y="390" width="186" height="186" clipPath={`url(#${clipId})`} />
+      </svg>
+    </span>
+  );
+}
+
 /** The approved purple GSM artwork, framed to keep emblem, wordmark and car visible. */
 export function BrandBanner({ wide = false }: { wide?: boolean } = {}) {
   return (
@@ -67,16 +89,7 @@ export function BrandBanner({ wide = false }: { wide?: boolean } = {}) {
       aria-label="GSM Driving School — Home"
       className={`block min-w-0 flex-1 overflow-hidden rounded-2xl bg-card sm:w-[400px] sm:flex-none ${wide ? "lg:w-auto lg:flex-1" : "lg:w-[520px]"} border border-accent/50 shadow-md outline-none focus-visible:ring-2 focus-visible:ring-accent`}
     >
-      <span
-        role="img"
-        aria-label="GSM Driving School, West London, Est. 2005 — emblem, wordmark and learner car"
-        className={`block aspect-[3.3/1] w-full bg-no-repeat ${wide ? "lg:aspect-auto lg:h-[158px] lg:![background-size:100%_auto] lg:![background-position:50%_51%]" : ""}`}
-        style={{
-          backgroundImage: `url(${brandArt.url})`,
-          backgroundSize: "150% auto",
-          backgroundPosition: "64% 51%",
-        }}
-      />
+      <BrandBannerArt wide={wide} />
       <span className="block border-t border-accent/40 px-2 py-[3px] text-center text-[10px] font-semibold leading-tight tracking-[0.1em] text-primary sm:text-[11px] lg:text-[12px]">
         George&apos;s School of Motoring
       </span>
@@ -251,12 +264,7 @@ export function Header({ showTabs = true }: { showTabs?: boolean } = {}) {
                     aria-label="GSM Driving School — Home"
                     className="block w-[min(78vw,340px)] overflow-hidden rounded-2xl border-2 border-accent/60 shadow-[0_4px_0_0_rgba(0,0,0,0.35)] lg:mt-3 lg:w-full"
                   >
-                    <span
-                      role="img"
-                      aria-label="GSM Driving School, West London, Est. 2005 — emblem, wordmark and learner car"
-                      className="block aspect-[3.3/1] w-full bg-no-repeat"
-                      style={{ backgroundImage: `url(${brandArt.url})`, backgroundSize: "150% auto", backgroundPosition: "64% 51%" }}
-                    />
+                    <BrandBannerArt />
                   </Link>
                 </div>
 

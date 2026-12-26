@@ -178,6 +178,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "GSM Driving School" },
+      { property: "og:image", content: `${BUSINESS.url}${gsmLogo.url}` },
+      { name: "twitter:image", content: `${BUSINESS.url}${gsmLogo.url}` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "GSM Driving School — Notting Hill & West London" },
       {
