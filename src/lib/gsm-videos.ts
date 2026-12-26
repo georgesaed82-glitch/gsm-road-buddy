@@ -1,9 +1,9 @@
 import corridor from "@/assets/videos/gsm-tiktok-corridor-cover.jpg.asset.json";
 import yellowBox from "@/assets/videos/gsm-tiktok-yellow-box-cover.jpg.asset.json";
 import blockedRight from "@/assets/videos/gsm-tiktok-blocked-right-turn-cover.jpg.asset.json";
-import speedLimit from "@/assets/videos/gsm-tiktok-speed-limit-cover.jpg.asset.json";
-import spotMistake from "@/assets/videos/gsm-tiktok-spot-the-mistake-cover.jpg.asset.json";
-import lorry from "@/assets/videos/gsm-tiktok-lorry-cover.jpg.asset.json";
+import topExits from "@/assets/videos/gsm-tiktok-top-exits-cover.jpg.asset.json";
+import thirdExit from "@/assets/videos/gsm-tiktok-third-exit-cover.jpg.asset.json";
+import indicators from "@/assets/videos/gsm-tiktok-indicators-cover.jpg.asset.json";
 
 export type GsmVideo = {
   id: string;
@@ -37,17 +37,18 @@ export const HIDDEN_GSM_VIDEO_IDS: readonly string[] = [
 ];
 
 /**
- * Exactly six full original posts for the Videos page. Every id, cover and view figure here was confirmed
- * on 26 Dec 2026 from the official TikTok connection for @gsm.drivingschool; covers are the posts' own covers.
+ * Strict top six by views among all 139 posts returned by the official account list on 26 Dec 2026.
+ * The owner chose this over the varied six; four roundabout films are intentionally included.
+ * Covers are each post's own official cover. Fallback order preserves the verified ranking.
  * Add or swap a post only with an id confirmed the same way, never from a guess.
  */
 const CURATED: GsmVideo[] = [
-  video("7718702863530069270", "Roundabouts made simple: 1st, 2nd & 3rd exit", "1st, 2nd & 3rd exit", corridor.url),
+  video("7720677467043679510", "Roundabouts: 1st, 2nd & 3rd exit", "1st, 2nd & 3rd exit", topExits.url),
+  video("7718702863530069270", "Roundabouts made simple: illuminated lane guides", "Lane guides", corridor.url),
+  video("7720021898142207254", "Third exit: pass or fail with a car alongside?", "Third exit", thirdExit.url),
   video("7696620494983826710", "Yellow box: pass or fail?", "Yellow box", yellowBox.url),
+  video("7696223743735074070", "Roundabout indicators made simple", "Indicators", indicators.url),
   video("7708640405113343254", "Blocked right turn: what would you do?", "Blocked right turn", blockedRight.url),
-  video("7696773192702053654", "Speed limit: pass or fail?", "Speed limit", speedLimit.url),
-  video("7721363804575091971", "Can you spot the mistake? Turning right at a yellow box", "Spot the mistake", spotMistake.url),
-  video("7703251831257828631", "21-tonne lorry: wait or go?", "21-tonne lorry", lorry.url),
 ];
 
 /** The TikTok originals shown on the website, each exactly once. */

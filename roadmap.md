@@ -94,4 +94,5 @@
 - [x] Owner-entered profile-view snapshots with reporting period in admin social settings (form not browser-tested).
 - [x] Icon audit: site clean on www and bare host; Google's cache still holds an old icon; Search Console not connected.
 - [x] 157 tests, build, 320/390/1280 checks pass; committed, unpublished.
-- [ ] Owner to confirm which six videos (question open) and enter profile views in admin.
+- [x] Owner selected strict top six by official views; replace the varied selection and verify the gallery.
+- [ ] Owner to enter verified profile views and reporting periods in admin.

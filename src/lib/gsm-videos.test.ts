@@ -3,14 +3,14 @@ import { GSM_VIDEOS, HIDDEN_GSM_VIDEO_IDS, getTikTokPlayerUrl, isShownGsmVideoId
 import { BUSINESS } from "./business";
 
 describe("GSM video gallery", () => {
-  it("shows exactly six full TikTok originals once each, led by the 1st, 2nd & 3rd exit corridor film", () => {
+  it("shows the strict verified top six once each in descending official view order", () => {
     expect(GSM_VIDEOS.map((v) => v.id)).toEqual([
+      "7720677467043679510",
       "7718702863530069270",
+      "7720021898142207254",
       "7696620494983826710",
+      "7696223743735074070",
       "7708640405113343254",
-      "7696773192702053654",
-      "7721363804575091971",
-      "7703251831257828631",
     ]);
     expect(new Set(GSM_VIDEOS.map((video) => video.coverUrl)).size).toBe(6);
     for (const video of GSM_VIDEOS) {
