@@ -140,3 +140,7 @@
 # Final Home order (26 Dec 2026, 23:59)
 - [x] Intro → socials/counter/clips → existing non-contact content → final contact section and moved green button.
 - [x] Home/Videos 320/390/1280 checks pass: intro/social adjacency, contact last, single moved CTA and working contact URLs, grids/IDs, no overflow, count-up and reduced motion. 173 tests and permanent order checks pass; build clean. Save to main without publishing.
+
+# Shared social card polish (27 Dec 2026)
+- [x] Wider/taller platform cards, prominent icons, tactile rims/arrows and dimensional stats; one link per card.
+- [x] Home/Videos 320/390/1280 layout, single links, focus, reduced motion, contrast (Instagram ≥6.1:1, TikTok 18.9:1), no overflow, unchanged grids/order/counter pass. 173 regression tests, homepage order checks and build pass. Save without publishing.

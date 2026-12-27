@@ -39,15 +39,15 @@ export function SocialProfileCards({ children }: { children?: ReactNode }) {
   const cards: Card[] = [
     {
       platform: "instagram", name: "Instagram", handle: instagramHandle ?? "gsm_driving_school_", url: instagramUrl,
-      icon: <Instagram className="h-8 w-8" strokeWidth={2} aria-hidden="true" />,
+      icon: <Instagram className="h-9 w-9" strokeWidth={2} aria-hidden="true" />,
       stats: instagramFollowers ? [instagramFollowers, INSTAGRAM_REELS_INTERACTIONS] : [],
       tone: "gsm-instagram-follow",
     },
     {
       platform: "tiktok", name: "TikTok", handle: tiktokHandle ?? "gsm.drivingschool", url: tiktokUrl,
-      icon: <TikTokIcon className="h-6 w-6" />,
+      icon: <TikTokIcon className="h-8 w-8" />,
       stats: tiktokFollowers && tiktokLikes ? [tiktokFollowers, tiktokLikes] : [],
-      tone: "bg-tiktok text-tiktok-foreground ring-1 ring-white/15 hover:ring-white/40",
+      tone: "gsm-tiktok-follow",
     },
   ];
 
@@ -55,28 +55,28 @@ export function SocialProfileCards({ children }: { children?: ReactNode }) {
     <section className="border-y border-border bg-primary text-primary-foreground" aria-labelledby="gsm-social-heading" data-testid="gsm-social-cards">
       <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
         <h2 id="gsm-social-heading" className="text-center font-display text-2xl font-bold leading-tight">Follow <span className="text-accent">GSM</span></h2>
-        <ul className="mx-auto mt-3 grid max-w-[420px] gap-3">
+        <ul className="mx-auto mt-4 grid w-full max-w-[540px] gap-5">
           {cards.map((card) => (
             <li key={card.platform}>
               <a href={card.url} target="_blank" rel="noopener noreferrer" data-testid={`social-card-${card.platform}`}
-                className={`group block rounded-2xl p-3 shadow-md outline-hidden transition focus-visible:ring-3 focus-visible:ring-accent ${card.tone}`}>
-                <span className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5">
-                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ring-1 ring-white/40 ${card.platform === "instagram" ? "gsm-instagram-app-icon shadow-md" : "bg-white/15"}`}>{card.icon}</span>
+                className={`gsm-social-raised group block rounded-2xl p-4 sm:p-5 ${card.tone}`}>
+                <span className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+                  <span className={`gsm-social-icon grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${card.platform === "instagram" ? "gsm-instagram-app-icon" : "gsm-social-icon-tiktok"}`}>{card.icon}</span>
                   <span className="min-w-0">
-                    <span className="block font-display text-lg font-bold leading-tight">Follow us on {card.name}</span>
-                    <span className="block truncate text-xs opacity-90">@{card.handle}</span>
+                    <span className="block font-display text-[19px] sm:text-xl font-bold leading-tight">Follow us on {card.name}</span>
+                    <span className="block truncate text-[13px]">@{card.handle}</span>
                   </span>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 ring-1 ring-white/30">
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Open {card.name} profile in a new tab</span>
+                  <span className="gsm-social-arrow grid h-11 w-11 shrink-0 place-items-center rounded-full">
+                    <ArrowUpRight className="h-5 w-5" aria-hidden="true" /><span className="sr-only">Open {card.name} profile in a new tab</span>
                   </span>
                 </span>
                 {card.stats.length > 0 && (
-                  <span className="mt-2.5 grid grid-cols-2 gap-2" data-testid={`social-stats-${card.platform}`}>
+                  <span className="mt-4 grid grid-cols-2 gap-2.5" data-testid={`social-stats-${card.platform}`}>
                     {card.stats.map((stat) => (
-                      <span key={stat.key} className="flex min-w-0 flex-col justify-center rounded-xl bg-black/20 px-2 py-1.5 text-center ring-1 ring-white/20" data-stat={stat.key} data-source={stat.source}>
+                      <span key={stat.key} className="gsm-social-stat flex min-w-0 flex-col justify-center rounded-xl px-2.5 py-2.5 text-center" data-stat={stat.key} data-source={stat.source}>
                         <span className={`block font-display font-bold leading-tight ${stat.source === "unavailable" ? "text-sm" : "text-xl"}`}>{stat.value}</span>
                         <span className="block text-[11px] font-semibold leading-tight">{stat.label}</span>
-                        <span className="block min-h-[1.1em] text-[10px] leading-snug opacity-85">{stat.source === "checked" && !now ? "" : stat.note}</span>
+                        <span className="block min-h-[1.1em] text-[11px] leading-snug">{stat.source === "checked" && !now ? "" : stat.note}</span>
                       </span>
                     ))}
                   </span>

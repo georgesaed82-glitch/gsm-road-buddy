@@ -383,15 +383,59 @@ html[dir="rtl"] video {
 :root { --tiktok: #111111; --tiktok-foreground: #ffffff; --tiktok-cyan: #25f4ee; --tiktok-pink: #fe2c55; }
 @theme inline { --color-tiktok: var(--tiktok); --color-tiktok-foreground: var(--tiktok-foreground); --color-tiktok-cyan: var(--tiktok-cyan); --color-tiktok-pink: var(--tiktok-pink); }
 
-/* Instagram's requested brand gradient is confined to its profile follow button. */
-.gsm-instagram-follow {
-  background: linear-gradient(115deg, #833ab4, #c13584, #e1306c, #bc521f);
-  color: #fff;
+/* Shared platform surfaces: brand colors and tactile lighting stay local to follow cards. */
+:root {
+  --social-ink: oklch(0.16 0 0);
+  --social-light: oklch(1 0 0);
+  --instagram-violet: oklch(0.46 0.19 310);
+  --instagram-magenta: oklch(0.50 0.20 350);
+  --instagram-rose: oklch(0.51 0.20 12);
+  --instagram-orange: oklch(0.51 0.14 45);
+  --instagram-yellow: oklch(0.87 0.13 85);
+  --instagram-icon-orange: oklch(0.79 0.15 65);
+  --social-rim: color-mix(in oklab, var(--social-ink) 55%, transparent);
+  --social-glint: color-mix(in oklab, var(--social-light) 30%, transparent);
 }
-.gsm-instagram-follow:hover { filter: brightness(1.08); }
+.gsm-instagram-follow {
+  background: linear-gradient(115deg, var(--instagram-violet), var(--instagram-magenta), var(--instagram-rose), var(--instagram-orange));
+  color: var(--social-light);
+}
+.gsm-tiktok-follow { background: var(--tiktok); color: var(--tiktok-foreground); }
 .gsm-instagram-app-icon {
-  background: radial-gradient(circle at 25% 110%, #fccc63 0%, #fbad50 22%, #e1306c 48%, #c13584 65%, #833ab4 85%);
-  color: #fff;
+  background: radial-gradient(circle at 25% 110%, var(--instagram-yellow) 0%, var(--instagram-icon-orange) 22%, var(--instagram-rose) 48%, var(--instagram-magenta) 65%, var(--instagram-violet) 85%);
+  color: var(--social-light);
+}
+.gsm-social-raised {
+  border: 1px solid var(--social-glint);
+  box-shadow: inset 0 1px 1px var(--social-glint), inset 0 -2px 2px var(--social-rim), 0 5px 0 var(--social-rim), 0 10px 14px color-mix(in oklab, var(--social-ink) 25%, transparent), 0 18px 28px color-mix(in oklab, var(--social-ink) 14%, transparent);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  outline: none;
+}
+.gsm-social-raised:focus-visible { outline: 3px solid var(--accent); outline-offset: 7px; }
+.gsm-social-icon, .gsm-social-arrow {
+  border: 1px solid var(--social-glint);
+  box-shadow: inset 0 2px 2px var(--social-glint), inset 0 -2px 3px var(--social-rim), 0 3px 0 var(--social-rim), 0 6px 9px color-mix(in oklab, var(--social-ink) 30%, transparent);
+}
+.gsm-social-icon-tiktok { background: color-mix(in oklab, var(--social-light) 10%, var(--tiktok)); }
+.gsm-social-arrow {
+  background: linear-gradient(150deg, color-mix(in oklab, var(--social-light) 32%, transparent), color-mix(in oklab, var(--social-light) 8%, transparent));
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.gsm-social-stat {
+  background: color-mix(in oklab, var(--social-ink) 28%, transparent);
+  border: 1px solid color-mix(in oklab, var(--social-light) 22%, transparent);
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--social-ink) 22%, transparent), 0 1px 0 color-mix(in oklab, var(--social-light) 12%, transparent);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gsm-social-raised:hover { transform: translateY(-2px); }
+  .gsm-social-raised:hover .gsm-social-arrow { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gsm-social-raised:active { transform: translateY(3px); }
+  .gsm-social-raised:active .gsm-social-arrow { transform: translateY(2px); box-shadow: inset 0 1px 3px var(--social-rim), 0 1px 0 var(--social-rim); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gsm-social-raised, .gsm-social-arrow { transition: none; }
 }
 
 /* Instagram Reel row: swipe only, no visible scrollbar; smooth unless the visitor prefers less motion. */
