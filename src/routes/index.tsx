@@ -1015,10 +1015,10 @@ function LocalAreasSection() {
             </li>
           ))}
         </ul>
-        <div className="mt-5 flex flex-wrap gap-4 text-sm">
-          <Link to="/areas" className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 hover:text-accent">Browse all lesson areas</Link>
-          <Link to="/pricing" className="font-medium text-primary underline underline-offset-4 hover:text-accent">Prices &amp; packages</Link>
-          <Link to="/services" className="font-medium text-primary underline underline-offset-4 hover:text-accent">Practical lessons</Link>
+        <div className="mt-5 grid grid-cols-1 gap-2 text-sm sm:grid-cols-3 sm:gap-x-8">
+          <Link to="/areas" className="flex min-h-11 items-center justify-start whitespace-nowrap font-medium text-primary underline underline-offset-4 hover:text-accent sm:justify-center">Browse all lesson areas</Link>
+          <Link to="/pricing" className="flex min-h-11 items-center justify-start whitespace-nowrap font-medium text-primary underline underline-offset-4 hover:text-accent sm:justify-center">Prices &amp; packages</Link>
+          <Link to="/services" className="flex min-h-11 items-center justify-start whitespace-nowrap font-medium text-primary underline underline-offset-4 hover:text-accent sm:justify-center">Practical lessons</Link>
         </div>
       </div>
     </section>
