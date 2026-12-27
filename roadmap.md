@@ -136,3 +136,7 @@
 - [x] Move entire Follow GSM directly after the hero intro button; keep remaining sections in order.
 - [x] Remove shared counter milestone badges and shorten caption, preserving animation/data.
 - [x] Home/Videos 320/390/1280 checks pass: order/adjacency, cards/links, exact six and top three, grids, no overflow/duplicates, 2.6-second count-up, reduced motion and re-entry. 173 regression tests and build pass. Save without publishing.
+
+# Final Home order (26 Dec 2026, 23:59)
+- [x] Intro → socials/counter/clips → existing non-contact content → final contact section and moved green button.
+- [x] Home/Videos 320/390/1280 checks pass: intro/social adjacency, contact last, single moved CTA and working contact URLs, grids/IDs, no overflow, count-up and reduced motion. 173 tests and permanent order checks pass; build clean. Save to main without publishing.

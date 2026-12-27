@@ -3,9 +3,9 @@
  * Homepage structure check for the CURRENT public web homepage.
  *
  * The public site only renders the CMS "hero" and "cta" sections; the car hero
- * intro’s green Get in touch button is followed directly by the follow cards, counter and three videos
- * (#videos), then Get in touch, the feature strip, Local areas and the GSM Buddy note. Expected visual order (by anchor id):
- *   top → videos → get-in-touch → local-areas → gsm-buddy
+ * intro is followed directly by the follow cards, counter and three videos
+ * (#videos), then the feature strip, Local areas, GSM Buddy and finally Get in touch. Expected visual order (by anchor id):
+ *   top → videos → local-areas → gsm-buddy → get-in-touch
  * It also asserts removed public promotions (theory practice, app download,
  * GSM Plus portal) stay absent, and that no horizontal overflow occurs.
  *
@@ -21,7 +21,7 @@ const VIEWPORTS = [
   ["tablet-820", 820, 1180],
   ["desktop-1440", 1440, 900],
 ] as const;
-const EXPECTED_ORDER = ["top", "videos", "get-in-touch", "local-areas", "gsm-buddy"];
+const EXPECTED_ORDER = ["top", "videos", "local-areas", "gsm-buddy", "get-in-touch"];
 const REMOVED_IDS = ["training", "portal", "install-app", "gsm-plus-explainer"];
 const REMOVED_TEXT = [/free theory practice/i, /download (the )?(gsm )?app/i, /gsm plus\+? learner portal/i];
 
@@ -43,6 +43,9 @@ async function readHomepageStructure(page: Page) {
             text: document.body.innerText,
             overflow: document.documentElement.scrollWidth - window.innerWidth,
             socialDirectlyAfterHero: document.getElementById("top")?.nextElementSibling?.id === "videos",
+            contactLast: document.getElementById("get-in-touch")?.nextElementSibling === null,
+            introContactButtons: Array.from(document.querySelectorAll('#top a')).filter((el) => /get in touch/i.test(el.textContent ?? "")).length,
+            bottomContactButtons: Array.from(document.querySelectorAll('#get-in-touch a')).filter((el) => /get in touch/i.test(el.textContent ?? "")).length,
             socialSections: document.querySelectorAll('[data-testid="gsm-social-cards"]').length,
             milestoneRows: document.querySelectorAll('[data-testid="total-followers-milestones"]').length,
             duplicateAnchors: order.filter((id) => document.querySelectorAll(`[id="${id}"]`).length > 1),
@@ -79,6 +82,8 @@ async function main() {
     r.present.forEach((id) => errs.push(`removed section #${id} is rendered`));
     REMOVED_TEXT.forEach((re) => re.test(r.text) && errs.push(`removed promotion text ${re} found`));
     if (!r.socialDirectlyAfterHero) errs.push("Follow GSM is not directly after the hero intro");
+    if (!r.contactLast) errs.push("Get in touch is not the final Home section");
+    if (r.introContactButtons !== 0 || r.bottomContactButtons !== 1) errs.push("expected one Get in touch button, only in the bottom contact section");
     if (r.socialSections !== 1) errs.push(`expected one Follow GSM section, found ${r.socialSections}`);
     if (r.milestoneRows !== 0) errs.push("removed follower milestone badges are rendered");
     r.duplicateAnchors.forEach((id) => errs.push(`duplicate #${id}`));

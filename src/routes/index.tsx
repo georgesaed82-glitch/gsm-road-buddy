@@ -161,7 +161,8 @@ function Home() {
     Partial<HomeSectionRow> & { section_type: string; section_key: string; sort_order: number }
   > = data && data.length > 0 ? data : DEFAULT_SECTIONS;
   const sections = allSections.filter((s) => KEEP_ON_WEB.has(s.section_type));
-  const hasHero = sections.some((s) => s.section_type === "hero");
+  const heroSection = sections.find((s) => s.section_type === "hero");
+  const hasHero = !!heroSection;
   const ctaSection = sections.find((s) => s.section_type === "cta");
 
   const SECTION_META: Record<string, { id: string; label: string }> = {
@@ -178,7 +179,7 @@ function Home() {
   const scrollAnchors: SectionAnchor[] = sections
     .flatMap((s) =>
       s.section_type === "hero"
-        ? [SECTION_META.hero, { id: "videos", label: "Driving videos" }, ...(ctaSection ? [SECTION_META.cta] : []), { id: "local-areas", label: "Areas" }]
+        ? [SECTION_META.hero, { id: "videos", label: "Driving videos" }, { id: "local-areas", label: "Areas" }, ...(ctaSection ? [SECTION_META.cta] : [])]
         : s.section_type === "cta" && hasHero ? [] : [SECTION_META[s.section_type]],
     )
     .filter((a): a is SectionAnchor => !!a);
@@ -209,16 +210,11 @@ function Home() {
             return (
               <div key={key}>
                 {wrap(<HeroSection s={s} />)}
-                {/* Follow GSM comes directly after the hero intro's green Get in touch button. */}
+                {/* Follow GSM comes directly after the existing car and introduction. */}
                 <div id="videos" className="scroll-mt-(--gsm-anchor-offset)">
                   <VideoTipsSection />
                 </div>
-                {/* Preserve the remaining contact, teaching, areas and Buddy content in order. */}
-                {ctaSection && (
-                  <div id="get-in-touch" className="scroll-mt-(--gsm-anchor-offset)">
-                    <CtaSection s={ctaSection} />
-                  </div>
-                )}
+                {/* Preserve the remaining non-contact content in order. */}
                 <FeatureStrip />
                 <div id="local-areas" className="scroll-mt-(--gsm-anchor-offset)">
                   <LocalAreasSection />
@@ -247,14 +243,19 @@ function Home() {
           case "portal":
             return wrap(<PortalSection s={s} />);
           case "cta":
-            // Already shown directly under the hero when there is one.
-            return hasHero ? null : wrap(<CtaSection s={s} />);
+            // Contact is grouped once at the very end, after all other Home content.
+            return null;
           case "custom":
             return wrap(<CustomSection s={s} />);
           default:
             return null;
         }
       })}
+      {ctaSection && (
+        <div id="get-in-touch" className="scroll-mt-(--gsm-anchor-offset)">
+          <CtaSection s={ctaSection} contactCta={heroSection ?? ctaSection} />
+        </div>
+      )}
     </div>
   );
 }
@@ -335,21 +336,7 @@ function HeroSection({ s }: SectionProps) {
             <span className="mx-2" aria-hidden="true">·</span>
             <Link to="/pricing" className="underline underline-offset-4">See lesson prices</Link>
           </p>
-          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap lg:mt-5 lg:gap-3">
-            <Button
-              asChild
-              size="lg"
-              className="h-10 w-full rounded-2xl bg-primary px-5 text-primary-foreground btn-3d transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:btn-3d active:translate-y-0 sm:w-auto lg:h-10 lg:px-6 lg:text-[15px]"
-            >
-              <a
-                href={or(s.cta_primary_href, "/contact")}
-                className="inline-flex items-center gap-2 font-medium"
-              >
-                {or(s.cta_primary_label, "Get in touch")}
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </Button>
-          </div>
+
         </div>
         </div>
       </div>
@@ -825,7 +812,7 @@ function PortalSection({ s }: SectionProps) {
   );
 }
 
-function CtaSection({ s }: SectionProps) {
+function CtaSection({ s, contactCta = s }: SectionProps & { contactCta?: SectionProps["s"] }) {
   return (
     <section className="border-t border-border bg-background">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:max-w-[1180px] lg:px-8 lg:py-12">
@@ -886,6 +873,21 @@ function CtaSection({ s }: SectionProps) {
             </Button>
           </div>
         </div>
+          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap lg:mt-5 lg:gap-3">
+            <Button
+              asChild
+              size="lg"
+              className="h-10 w-full rounded-2xl bg-primary px-5 text-primary-foreground btn-3d transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:btn-3d active:translate-y-0 sm:w-auto lg:h-10 lg:px-6 lg:text-[15px]"
+            >
+              <a
+                href={or(contactCta.cta_primary_href, "/contact")}
+                className="inline-flex items-center gap-2 font-medium"
+              >
+                {or(contactCta.cta_primary_label, "Get in touch")}
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </Button>
+          </div>
       </div>
     </section>
   );
